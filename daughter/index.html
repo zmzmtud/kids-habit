@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#b9a6e8">
 <title>누나의 하루</title>
-<link rel="stylesheet" href="../common/base.css?v=2">
+<link rel="stylesheet" href="../common/base.css?v=3">
 <style>
   :root {
     --ink: #3b2f55;
@@ -102,7 +102,7 @@
   <!-- 3. 가족 캘린더 (나중에 연동) -->
   <section class="card cal">
     <h2>📅 가족 일정</h2>
-    <div class="cal-empty">가족 캘린더는 곧 연결될 예정이에요</div>
+    <div class="cal-body"></div>
   </section>
 
   <section class="tasks">
@@ -136,8 +136,9 @@
   </section>
 </main>
 
-<script src="../common/dashboard.js?v=2"></script>
-<script src="../common/sound.js?v=2"></script>
+<script src="../common/dashboard.js?v=3"></script>
+<script src="../common/sound.js?v=3"></script>
+<script src="../common/calendar.js?v=1"></script>
 <script>
   const MORNING = ['m-teeth', 'm-wash', 'm-study', 'm-stretch', 'm-med'];
   const EVENING = ['e-shower', 'e-study', 'e-med'];

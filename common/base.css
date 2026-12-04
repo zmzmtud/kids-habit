@@ -88,7 +88,20 @@ body {
 .h-rain.wet { color: #1f63c6; font-weight: 800; opacity: 1; }
 .w-error { padding: 12px 0; opacity: .8; }
 
-/* 3. 캘린더 자리 */
+/* 3. 가족 일정 */
+.cal-body { max-height: 320px; overflow-y: auto; }
+.cal-list { list-style: none; }
+.cal-day { font-size: 14px; font-weight: 800; opacity: .65; margin: 10px 0 4px; }
+.cal-day:first-child { margin-top: 0; }
+.cal-day.is-today { opacity: 1; color: var(--title); }
+.cal-ev { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: var(--hour); margin-bottom: 6px; }
+.cal-ev.is-today { outline: 2px solid var(--accent); }
+.cal-time { flex: none; font-size: 14px; font-weight: 700; opacity: .75; min-width: 72px; }
+.cal-title { font-size: 17px; font-weight: 700; }
+.cal-setup { display: flex; gap: 8px; margin-top: 10px; }
+.cal-setup input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; }
+.cal-setup button { font: inherit; font-weight: 800; padding: 10px 16px; border-radius: 12px; border: none; background: var(--accent); color: #fff; }
+
 .cal-empty { padding: 14px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; opacity: .75; font-size: 15px; }
 
 /* 할 일 버튼 공통 */
