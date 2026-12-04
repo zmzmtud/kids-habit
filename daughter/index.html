@@ -137,6 +137,7 @@
 </main>
 
 <script src="../common/dashboard.js"></script>
+<script src="../common/sound.js"></script>
 <script>
   const MORNING = ['m-teeth', 'm-wash', 'm-study', 'm-stretch', 'm-med'];
   const EVENING = ['e-shower', 'e-study', 'e-med'];
@@ -176,6 +177,14 @@
 
   Dash.start({
     store: 'daughter-tasks',
+    onCheck(id, d) {
+      const group = MORNING.includes(id) ? MORNING : EVENING;
+      const n = group.filter(x => d[x]).length;
+      if (n === group.length) Sound.violaPhrase();
+      else Sound.violaStep(n, group === MORNING
+        ? [Sound.NOTE.D4, Sound.NOTE.E4, Sound.NOTE['F#4'], Sound.NOTE.G4]
+        : [Sound.NOTE.G3, Sound.NOTE.B3]);
+    },
     onChange(d) {
       done = d;
       const m = MORNING.every(id => done[id]);

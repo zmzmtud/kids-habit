@@ -146,6 +146,7 @@
 </main>
 
 <script src="../common/dashboard.js"></script>
+<script src="../common/sound.js"></script>
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-kumon'];
   const EVENING = ['e-eat', 'e-shower', 'e-kumon', 'e-sleep'];
@@ -160,6 +161,11 @@
 
   Dash.start({
     store: 'son-tasks',
+    onCheck(id, d) {
+      const group = MORNING.includes(id) ? MORNING : EVENING;
+      if (group.every(x => d[x])) Sound.gameLevelUp();
+      else Sound.gameCoin();
+    },
     onChange(done) {
       const m = stars('mStars', MORNING, done);
       const e = stars('eStars', EVENING, done);
