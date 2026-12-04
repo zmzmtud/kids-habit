@@ -142,7 +142,7 @@
   }
 
   /* ---------- 할 일 체크 (날마다 새로) ---------- */
-  function setupChecklist(storeName, onChange) {
+  function setupChecklist(storeName, onChange, onCheck) {
     const n0 = nowParts();
     let state = JSON.parse(localStorage.getItem(storeName) || '{}');
     if (state.day !== n0.key) state = { day: n0.key, done: {} };
@@ -169,6 +169,7 @@
         }
         save();
         paint();
+        if (state.done[id] && onCheck) onCheck(id, state.done);
       });
     });
 
@@ -219,7 +220,7 @@
       startClock();
       loadWeather();
       setInterval(loadWeather, 30 * 60 * 1000);
-      setupChecklist(opts.store, opts.onChange);
+      setupChecklist(opts.store, opts.onChange, opts.onCheck);
       document.addEventListener('click', keepAwake, { once: true });
     },
     celebrate
