@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#b9a6e8">
+<title>누나의 하루</title>
+<link rel="stylesheet" href="../common/base.css">
+<style>
+  :root {
+    --ink: #3b2f55;
+    --title: #5a3fa0;
+    --card: rgba(255, 255, 255, .72);
+    --shadow: rgba(90, 60, 150, .18);
+    --radius: 22px;
+    --am: #f39a7b;
+    --pm: #7b6fd6;
+    --accent: #8b6ee0;
+    --hour: rgba(255, 255, 255, .7);
+    --tip: #fff2c9;
+    --line: rgba(120, 100, 180, .18);
+  }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .task {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 72px; padding: 12px 14px; border-radius: 18px;
+    background: rgba(255, 255, 255, .9);
+    box-shadow: inset 0 0 0 2px var(--line);
+    font-size: 20px; font-weight: 700; text-align: left; white-space: nowrap;
+  }
+  .task .ic { font-size: 30px; }
+  .task .box {
+    margin-left: auto; width: 32px; height: 32px; border-radius: 10px;
+    border: 3px solid #c7bbe8; display: grid; place-items: center; font-size: 20px; color: #fff;
+    flex: none;
+  }
+  .task.done { background: #ece4ff; box-shadow: inset 0 0 0 2px var(--accent); }
+  .task.done .label { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .6; }
+  .task.done .box { background: var(--accent); border-color: var(--accent); }
+  .task.done .box::after { content: "✓"; font-weight: 900; }
+
+  .status { font-size: 17px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.8); margin-bottom: 12px; }
+  .status.late { background: #ffe1dc; color: #b23b2a; }
+  .status.good { background: #dff6e6; color: #1d7a43; }
+  .count { font-size: 15px; font-weight: 600; opacity: .75; }
+  .note { font-size: 13px; opacity: .6; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <!-- 배경: 보라빛 노을, 별, 초승달, 잔잔한 강릉 바다 -->
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#cbb8f5"/>
+        <stop offset=".55" stop-color="#f3c6dc"/>
+        <stop offset="1" stop-color="#ffd9c2"/>
+      </linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b6c8f2"/>
+        <stop offset="1" stop-color="#9fb0e6"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#sky)"/>
+    <g fill="#fff">
+      <circle cx="120" cy="90" r="3" opacity=".9"/><circle cx="300" cy="180" r="2" opacity=".7"/>
+      <circle cx="520" cy="70" r="2.5" opacity=".8"/><circle cx="760" cy="150" r="2" opacity=".6"/>
+      <circle cx="980" cy="60" r="3" opacity=".9"/><circle cx="1180" cy="200" r="2" opacity=".7"/>
+      <circle cx="1420" cy="110" r="2.5" opacity=".8"/><circle cx="660" cy="260" r="1.8" opacity=".6"/>
+      <circle cx="1500" cy="300" r="2" opacity=".6"/><circle cx="220" cy="330" r="1.8" opacity=".6"/>
+      <path d="M860 120 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" opacity=".85"/>
+      <path d="M400 110 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" opacity=".8"/>
+      <path d="M1300 70 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z" opacity=".85"/>
+    </g>
+    <path d="M1330 210 a70 70 0 1 0 60 -95 a56 56 0 1 1 -60 95z" fill="#fff6e0" opacity=".95"/>
+    <path d="M0 760 Q200 690 420 740 T860 720 T1300 700 T1600 730 V1000 H0z" fill="#d9b8e6" opacity=".7"/>
+    <rect y="800" width="1600" height="200" fill="url(#sea)"/>
+    <g fill="none" stroke="#fff" stroke-linecap="round" opacity=".55" stroke-width="4">
+      <path d="M80 850 q40 -14 80 0 t80 0"/><path d="M520 880 q40 -14 80 0 t80 0"/>
+      <path d="M1000 860 q40 -14 80 0 t80 0"/><path d="M1300 920 q40 -14 80 0 t80 0"/>
+      <path d="M260 940 q40 -14 80 0 t80 0"/><path d="M760 950 q40 -14 80 0 t80 0"/>
+    </g>
+  </svg>
+</div>
+
+<main class="wrap">
+  <!-- 1. 날짜와 시간 -->
+  <section class="card clock">
+    <div id="date">-</div>
+    <div class="row"><span id="ampm" class="ampm">-</span><span id="time">--:--</span></div>
+  </section>
+
+  <!-- 2. 강릉 날씨 -->
+  <section class="card weather" id="weather">
+    <h2>🌈 오늘 강릉 날씨 <span class="w-note"></span></h2>
+    <div class="w-body"><p class="w-error">날씨를 불러오는 중이에요…</p></div>
+  </section>
+
+  <!-- 3. 가족 캘린더 (나중에 연동) -->
+  <section class="card cal">
+    <h2>📅 가족 일정</h2>
+    <div class="cal-empty">가족 캘린더는 곧 연결될 예정이에요</div>
+  </section>
+
+  <section class="tasks">
+    <!-- 4-1. 아침 할 일 -->
+    <div class="card morning-card">
+      <h2>🌅 아침 할 일 <span class="sub">8시 30분까지</span></h2>
+      <div id="mStatus" class="status">-</div>
+      <div class="count" id="mCount"></div>
+      <div class="progress"><i id="mBar"></i></div>
+      <div class="list">
+        <button class="task" data-task="m-teeth"><span class="ic">🪥</span><span class="label">양치</span><span class="box"></span></button>
+        <button class="task" data-task="m-wash"><span class="ic">🧼</span><span class="label">세안</span><span class="box"></span></button>
+        <button class="task" data-task="m-study"><span class="ic">📚</span><span class="label">공부</span><span class="box"></span></button>
+        <button class="task" data-task="m-stretch"><span class="ic">🤸‍♀️</span><span class="label">스트레칭</span><span class="box"></span></button>
+        <button class="task" data-task="m-med"><span class="ic">💊</span><span class="label">두드러기약</span><span class="box"></span></button>
+      </div>
+    </div>
+
+    <!-- 4-2. 저녁 할 일 -->
+    <div class="card evening-card">
+      <h2>🌙 저녁 할 일</h2>
+      <div class="count" id="eCount"></div>
+      <div class="progress"><i id="eBar"></i></div>
+      <div class="list">
+        <button class="task" data-task="e-shower"><span class="ic">🚿</span><span class="label">샤워</span><span class="box"></span></button>
+        <button class="task" data-task="e-study"><span class="ic">📚</span><span class="label">공부</span><span class="box"></span></button>
+        <button class="task" data-task="e-med"><span class="ic">💊</span><span class="label">두드러기약</span><span class="box"></span></button>
+      </div>
+      <p class="note">공부 목록은 곧 자세히 나눠질 예정이에요.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../common/dashboard.js"></script>
+<script>
+  const MORNING = ['m-teeth', 'm-wash', 'm-study', 'm-stretch', 'm-med'];
+  const EVENING = ['e-shower', 'e-study', 'e-med'];
+  const DEADLINE = 8 * 60 + 30; // 오전 8시 30분
+  let done = {};
+  let cheered = { m: false, e: false };
+  let ready = false;
+
+  function update() {
+    const n = Dash.nowParts();
+    const m = MORNING.filter(id => done[id]).length;
+    const e = EVENING.filter(id => done[id]).length;
+    document.getElementById('mCount').textContent = m + ' / ' + MORNING.length + ' 완료';
+    document.getElementById('eCount').textContent = e + ' / ' + EVENING.length + ' 완료';
+    document.getElementById('mBar').style.width = (m / MORNING.length * 100) + '%';
+    document.getElementById('eBar').style.width = (e / EVENING.length * 100) + '%';
+
+    const st = document.getElementById('mStatus');
+    const nowMin = n.h * 60 + n.min;
+    if (m === MORNING.length) {
+      const last = Math.max(...MORNING.map(id => done[id]));
+      const t = new Date(last).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' });
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(last)).split(':');
+      const ok = (+p[0] % 24) * 60 + (+p[1]) <= DEADLINE;
+      st.className = 'status good';
+      st.textContent = ok ? '🎉 ' + t + '에 다 끝냈어요! 시간 안에 해냈어요' : '👍 ' + t + '에 다 끝냈어요! 내일은 8시 30분 전에 도전!';
+    } else if (nowMin < DEADLINE) {
+      const left = DEADLINE - nowMin;
+      st.className = 'status';
+      st.textContent = '⏰ 8시 30분까지 ' + (left >= 60 ? Math.floor(left / 60) + '시간 ' : '') + (left % 60) + '분 남았어요';
+    } else {
+      st.className = 'status late';
+      st.textContent = '⌛ 8시 30분이 지났어요. 남은 ' + (MORNING.length - m) + '개도 마저 해요';
+    }
+
+  }
+
+  Dash.start({
+    store: 'daughter-tasks',
+    onChange(d) {
+      done = d;
+      const m = MORNING.every(id => done[id]);
+      const e = EVENING.every(id => done[id]);
+      // 처음 열 때는 축하 효과를 띄우지 않고, 다 채운 순간에만 띄움
+      if (ready && m && !cheered.m) Dash.celebrate(['⭐', '🌸', '✨', '💜']);
+      if (ready && e && !cheered.e) Dash.celebrate(['🌙', '⭐', '✨', '💜']);
+      cheered.m = m; cheered.e = e;
+      ready = true;
+      update();
+    }
+  });
+  document.addEventListener('clock', update);
+</script>
+</body>
+</html>
