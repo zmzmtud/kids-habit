@@ -48,6 +48,34 @@
   }
   .task.done .ic { opacity: .45; }
   .task.done .label { color: #b07800; }
+
+  /* 스티커 앨범 */
+  .album-count { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .album-count b { font-size: 26px; color: #e07a00; }
+  .album { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .sticker {
+    flex: 0 0 120px; text-align: center; padding: 10px 6px 8px; border-radius: 22px;
+    background: #fff; box-shadow: 0 4px 0 #d6e6f7, inset 0 0 0 3px #e3eefa;
+  }
+  .sticker svg { width: 92px; height: 92px; display: block; margin: 0 auto; }
+  .sticker.today { box-shadow: 0 4px 0 #f2c94c, inset 0 0 0 3px #ffb300; background: #fffbe6; }
+  .sticker.locked { background: #eef4fb; }
+  .sticker .q { width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+                font-size: 54px; font-weight: 900; color: #9bb4d1; border: 4px dashed #bcd0e6; }
+  .s-name { font-weight: 800; font-size: 16px; margin-top: 4px; }
+  .s-date { font-size: 13px; opacity: .6; }
+
+  .reveal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+            background: rgba(20, 40, 80, .55); animation: fadein .3s; }
+  .reveal-card { background: #fff; border-radius: 36px; padding: 28px 40px 24px; text-align: center;
+                 box-shadow: 0 20px 60px rgba(0,0,0,.3); animation: bounce .7s cubic-bezier(.3,1.6,.5,1); }
+  .reveal-title { font-size: 30px; font-weight: 900; color: #e07a00; }
+  .reveal-img svg { width: 220px; height: 220px; display: block; margin: 10px auto; animation: wiggle 1.6s ease-in-out infinite; }
+  .reveal-name { font-size: 34px; font-weight: 900; }
+  .reveal-tip { font-size: 16px; opacity: .6; margin-top: 8px; }
+  @keyframes fadein { from { opacity: 0; } }
+  @keyframes bounce { from { transform: scale(.3) rotate(-10deg); opacity: 0; } }
+  @keyframes wiggle { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-6px); } }
 </style>
 </head>
 <body>
@@ -142,11 +170,18 @@
         <button class="task" data-task="e-sleep"><span class="num">4</span><span class="ic">😴</span><span class="label">잠자기</span></button>
       </div>
     </div>
+
+    <!-- 스티커 앨범: 아침·저녁 할 일을 모두 하면 하루에 1개 -->
+    <div class="card">
+      <h2>🎁 내 스티커 앨범 <span class="sub">아침·저녁 다 하면 하루 1개!</span></h2>
+      <div id="album"></div>
+    </div>
   </section>
 </main>
 
 <script src="../common/dashboard.js?v=2"></script>
 <script src="../common/sound.js?v=2"></script>
+<script src="../common/stickers.js?v=1"></script>
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-kumon'];
   const EVENING = ['e-eat', 'e-shower', 'e-kumon', 'e-sleep'];
@@ -159,12 +194,28 @@
     return n === ids.length;
   }
 
+  const album = document.getElementById('album');
+  let albumDay = Dash.nowParts().key;
+  Stickers.renderAlbum(album, albumDay);
+  document.addEventListener('clock', e => {
+    if (e.detail.key !== albumDay) { albumDay = e.detail.key; Stickers.renderAlbum(album, albumDay); }
+  });
+
   Dash.start({
     store: 'son-tasks',
     onCheck(id, d) {
       const group = MORNING.includes(id) ? MORNING : EVENING;
       if (group.every(x => d[x])) Sound.gameLevelUp();
       else Sound.gameCoin();
+      // 아침·저녁을 모두 끝내면 오늘의 스티커
+      if (MORNING.concat(EVENING).every(x => d[x])) {
+        const today = Dash.nowParts().key;
+        const idx = Stickers.award(today);
+        if (idx !== null) setTimeout(() => {
+          Sound.gameLevelUp();
+          Stickers.reveal(idx, () => Stickers.renderAlbum(album, today));
+        }, 1200);
+      }
     },
     onChange(done) {
       const m = stars('mStars', MORNING, done);
