@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#b9a6e8">
 <title>누나의 하루</title>
-<link rel="stylesheet" href="../common/base.css?v=3">
+<link rel="stylesheet" href="../common/base.css?v=4">
 <style>
   :root {
     --ink: #3b2f55;
@@ -139,6 +139,7 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/calendar.js?v=1"></script>
+<script src="../common/alert.js?v=2"></script>
 <script>
   const MORNING = ['m-teeth', 'm-wash', 'm-study', 'm-stretch', 'm-med'];
   const EVENING = ['e-shower', 'e-study', 'e-med'];
@@ -176,12 +177,30 @@
 
   }
 
+  // 부모님 메일 알림: 시계 카드를 3초 길게 누르면 연결 설정
+  const LABEL = { 'm-teeth': '양치', 'm-wash': '세안', 'm-study': '공부', 'm-stretch': '스트레칭', 'm-med': '두드러기약',
+                  'e-shower': '샤워', 'e-study': '공부', 'e-med': '두드러기약' };
+  ParentAlert.bindLongPress(document.querySelector('.clock'), '누나');
+  function hm(t) {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t)).split(':');
+    return { min: (+p[0] % 24) * 60 + (+p[1]), text: ((+p[0] % 24) < 12 ? '오전 ' : '오후 ') + ((+p[0] % 12) || 12) + ':' + p[1] };
+  }
+  function alertParent(group, d) {
+    const isM = group === MORNING;
+    const lines = group.map(x => '✅ ' + LABEL[x] + ' (' + hm(d[x]).text + ')');
+    if (isM) {
+      const last = hm(Math.max(...group.map(x => d[x])));
+      lines.unshift(last.min <= DEADLINE ? '⏰ 8시 30분 안에 해냈어요!' : '⌛ 8시 30분은 지났지만 끝까지 해냈어요.', '');
+    }
+    ParentAlert.notify('누나', isM ? 'm' : 'e', Dash.nowParts().key, lines);
+  }
+
   Dash.start({
     store: 'daughter-tasks',
     onCheck(id, d) {
       const group = MORNING.includes(id) ? MORNING : EVENING;
       const n = group.filter(x => d[x]).length;
-      if (n === group.length) Sound.violaPhrase();
+      if (n === group.length) { Sound.violaPhrase(); alertParent(group, d); }
       else Sound.violaStep(n, group === MORNING
         ? [Sound.NOTE.D4, Sound.NOTE.E4, Sound.NOTE['F#4'], Sound.NOTE.G4]
         : [Sound.NOTE.G3, Sound.NOTE.B3]);

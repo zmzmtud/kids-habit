@@ -122,3 +122,48 @@ body[data-period="evening"] .morning-card { opacity: .62; }
   animation: fall 2.6s ease-in forwards;
 }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .2; } }
+
+/* 부모 메뉴·설정 창 (동생 칭찬 스티커, 누나 메일 알림) */
+.pm-overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px;
+              background: rgba(20, 40, 80, .55); animation: pm-fadein .2s; }
+.pm-box { position: relative; background: #fff; border-radius: 28px; padding: 22px; width: min(720px, 100%);
+          max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.pm-box input, .pm-box textarea { user-select: text; -webkit-user-select: text; }
+.pm-box button { font: inherit; cursor: pointer; }
+.pm-gate { width: min(380px, 100%); text-align: center; }
+.pm-gate h3 { font-size: 22px; }
+.pm-gate p { font-size: 40px; font-weight: 900; margin: 10px 0 14px; }
+.pm-form { display: flex; gap: 8px; }
+.pm-form input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 14px;
+                 border: 2px solid var(--line); background: #fff; }
+.pm-form button, .pm-row button { font-weight: 800; padding: 12px 18px; border-radius: 14px; border: none;
+                 background: var(--accent); color: #fff; white-space: nowrap; }
+.pm-row { display: flex; gap: 8px; margin-top: 10px; }
+.pm-row button:disabled { opacity: .4; }
+.pm-row .pm-off { background: #eef4fb; color: var(--ink); }
+.pm-x { margin-top: 14px; align-self: center; padding: 10px 28px; border-radius: 999px; border: none;
+        background: #eef4fb; color: var(--ink); font-weight: 800; }
+.pm-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.pm-tabs button { flex: 1; padding: 10px 8px; border-radius: 14px; border: none; background: #eef4fb;
+                  color: var(--ink); font-weight: 800; font-size: 15px; }
+.pm-tabs button.on { background: var(--title); color: #fff; }
+.pm-body { overflow-y: auto; min-height: 120px; }
+.pm-help { font-size: 15px; opacity: .75; margin-bottom: 10px; }
+.pm-empty { padding: 24px; text-align: center; opacity: .6; }
+.pm-status { font-weight: 800; margin-bottom: 8px; }
+.pm-msg { margin-top: 10px; font-weight: 700; color: var(--title); min-height: 1.4em; }
+.pm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pm-chips button { padding: 8px 12px; border-radius: 999px; border: 2px solid #ffc1d9; background: #fff5fa;
+                   color: #c2185b; font-weight: 700; font-size: 14px; }
+.pm-log { list-style: none; }
+.pm-log li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+             background: #f6f9fd; margin-bottom: 6px; }
+.pm-log li.pm-day { background: none; padding: 8px 2px 2px; font-weight: 800; opacity: .6; font-size: 14px; }
+.pm-time { flex: none; font-size: 13px; opacity: .6; min-width: 64px; }
+.pm-note { flex: 1; font-weight: 700; }
+.pm-del { flex: none; border: none; background: none; opacity: .4; font-size: 16px; padding: 4px 8px; border-radius: 10px; }
+.pm-del.sure { opacity: 1; background: #ff6b6b; color: #fff; font-size: 13px; font-weight: 800; }
+@keyframes pm-fadein { from { opacity: 0; } }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.pm-title { font-size: 22px; margin-bottom: 8px; color: var(--title); }
