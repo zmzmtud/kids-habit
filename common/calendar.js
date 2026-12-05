@@ -93,8 +93,23 @@
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.addEventListener(ev, endPress));
   }
 
+  // 주소 뒤에 #cal=<웹 앱 주소> 를 붙여 열면 그 주소를 저장하고 주소창에서는 지움
+  // (# 뒤는 서버로 보내지지 않음)
+  function takeFromLink() {
+    const m = location.hash.match(/[#&]cal=([^&]+)/);
+    if (!m) return;
+    let v = m[1];
+    try { v = decodeURIComponent(v); } catch (e) {}
+    if (/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) {
+      localStorage.setItem(KEY, v);
+      localStorage.removeItem(KEY + '-cache');
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
   function init() {
     if (!document.querySelector('.cal .cal-body')) return;
+    takeFromLink();
     bindReset();
     load();
     setInterval(load, 15 * 60 * 1000);
