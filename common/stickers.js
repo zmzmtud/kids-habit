@@ -140,6 +140,17 @@
     save(d);
   }
 
+  // 오늘 기록 초기화: 스티커는 그대로 두고, 오늘 받은 아침/저녁 스티커를 부모가 뗐다면 다시 받을 수 있게 함
+  function resetToday(dayKey) {
+    const d = load();
+    const a = d.awarded[dayKey];
+    if (!a) return;
+    ['m', 'e'].forEach(k => {
+      if (a[k] && !d.items.some(x => x.day === dayKey && x.kind === k)) delete a[k];
+    });
+    save(d);
+  }
+
   function list() { return load().items.slice().sort((a, b) => b.t - a.t); }
 
   function dateText(day) { const [, m, dd] = day.split('-'); return (+m) + '/' + (+dd); }
@@ -187,5 +198,5 @@
     document.body.appendChild(wrap);
   }
 
-  window.Stickers = { FRIENDS, KIND, svg, award, praise, remove, list, load, card, renderAlbum, reveal, esc, dateText };
+  window.Stickers = { FRIENDS, KIND, svg, award, praise, remove, resetToday, list, load, card, renderAlbum, reveal, esc, dateText };
 })();
