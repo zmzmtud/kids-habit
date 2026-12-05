@@ -70,49 +70,122 @@
       + '</svg>';
   }
 
-  /* ---------- 스티커 모으기 ---------- */
-  const KEY = 'son-stickers';
-  function load() { return JSON.parse(localStorage.getItem(KEY) || '{}'); }   // { '2026-12-04': 0, ... }
+  /* ---------- 스티커 모으기 (날짜가 바뀌어도 계속 쌓임) ---------- */
+  // 저장 모양: { next: 다음 친구 번호, items: [{ id, day, t, kind, f, note }], awarded: { 날짜: { m: 1, e: 1 } } }
+  // kind: 'm' 아침 완료, 'e' 저녁 완료, 'p' 칭찬, 'd' 예전 방식(하루 1개)
+  const KEY = 'son-stickers-v2';
+  const OLD_KEY = 'son-stickers';
+  const KIND = {
+    m: { label: '아침', icon: '☀️', title: '아침 스티커!' },
+    e: { label: '저녁', icon: '🌙', title: '저녁 스티커!' },
+    p: { label: '칭찬', icon: '👍', title: '칭찬 스티커!' },
+    d: { label: '하루', icon: '⭐', title: '오늘의 스티커!' },
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  function load() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
+    if (d && Array.isArray(d.items)) return d;
+    // 예전 기록(하루 1개 방식)을 그대로 옮겨 옴
+    d = { next: 0, items: [], awarded: {} };
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY) || '{}');
+      Object.keys(old).sort().forEach(day => {
+        d.items.push({ id: 'old-' + day, day: day, t: Date.parse(day + 'T21:00:00+09:00'), kind: 'd', f: old[day] });
+        d.awarded[day] = { m: 1, e: 1 };   // 그날은 이미 받았으니 또 주지 않음
+        d.next++;
+      });
+    } catch (e) { /* 무시 */ }
+    save(d);
+    return d;
+  }
   function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
 
-  // 오늘 스티커를 아직 안 받았으면 하나 주고 번호를 돌려줌, 이미 받았으면 null
-  function award(dayKey) {
+  function add(d, dayKey, kind, note) {
+    const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), day: dayKey, t: Date.now(),
+                   kind: kind, f: d.next % FRIENDS.length };
+    if (note) item.note = note;
+    d.next++;
+    d.items.push(item);
+    return item;
+  }
+
+  // 아침('m')·저녁('e')을 다 하면 하루에 한 번씩 스티커. 이미 받았으면 null
+  // (부모가 스티커를 떼도 같은 날 다시 체크해서 또 받지는 않음)
+  function award(dayKey, kind) {
     const d = load();
-    if (dayKey in d) return null;
-    const idx = Object.keys(d).length % FRIENDS.length;
-    d[dayKey] = idx;
+    const a = d.awarded[dayKey] || (d.awarded[dayKey] = {});
+    if (a[kind]) return null;
+    a[kind] = 1;
+    // 오래된 지급 기록은 정리 (최근 14일만 보관)
+    Object.keys(d.awarded).sort().slice(0, -14).forEach(k => delete d.awarded[k]);
+    const item = add(d, dayKey, kind);
     save(d);
-    return idx;
+    return item;
+  }
+
+  // 칭찬 스티커 (부모가 직접 줌, 개수 제한 없음)
+  function praise(dayKey, note) {
+    const d = load();
+    const item = add(d, dayKey, 'p', note);
+    save(d);
+    return item;
+  }
+
+  function remove(id) {
+    const d = load();
+    d.items = d.items.filter(x => x.id !== id);
+    save(d);
+  }
+
+  function list() { return load().items.slice().sort((a, b) => b.t - a.t); }
+
+  function dateText(day) { const [, m, dd] = day.split('-'); return (+m) + '/' + (+dd); }
+
+  function card(it, todayKey, extra) {
+    const k = KIND[it.kind] || KIND.d;
+    return '<div class="sticker' + (it.day === todayKey ? ' today' : '') + '" data-id="' + it.id + '">'
+      + '<span class="s-kind k-' + it.kind + '">' + k.icon + ' ' + k.label + '</span>'
+      + svg(it.f) + '<div class="s-name">' + FRIENDS[it.f % FRIENDS.length].name + '</div>'
+      + '<div class="s-date">' + dateText(it.day) + '</div>' + (extra || '') + '</div>';
+  }
+
+  function locked(label, sub) {
+    return '<div class="sticker locked"><div class="q">?</div><div class="s-name">' + label + '</div><div class="s-date">' + sub + '</div></div>';
   }
 
   function renderAlbum(el, todayKey) {
     const d = load();
-    const days = Object.keys(d).sort();
-    const count = days.length;
-    let html = '<div class="album-count">모은 스티커 <b>' + count + '</b>개</div><div class="album">';
-    days.slice().reverse().forEach(k => {
-      const [, m, dd] = k.split('-');
-      html += '<div class="sticker' + (k === todayKey ? ' today' : '') + '">' + svg(d[k])
-        + '<div class="s-name">' + FRIENDS[d[k]].name + '</div><div class="s-date">' + (+m) + '/' + (+dd) + '</div></div>';
-    });
-    if (!(todayKey in d)) {
-      html = html.replace('<div class="album">', '<div class="album"><div class="sticker locked"><div class="q">?</div><div class="s-name">오늘의 친구</div><div class="s-date">다 하면 받아요</div></div>');
-    }
+    const items = list();
+    const a = d.awarded[todayKey] || {};
+    let html = '<div class="album-count">모은 스티커 <b>' + items.length + '</b>개</div><div class="album">';
+    if (!a.m) html += locked('아침 친구', '아침 다 하면!');
+    if (!a.e) html += locked('저녁 친구', '저녁 다 하면!');
+    items.forEach(it => { html += card(it, todayKey); });
     html += '</div>';
     el.innerHTML = html;
+    el.querySelectorAll('.sticker[data-id]').forEach(s => s.addEventListener('click', () => {
+      const it = items.find(x => x.id === s.dataset.id);
+      if (it) reveal(it, null, true);
+    }));
   }
 
-  function reveal(idx, onClose) {
-    const f = FRIENDS[idx];
+  // 스티커 크게 보여주기 (새로 받았을 때, 또는 앨범에서 눌렀을 때)
+  function reveal(it, onClose, view) {
+    const k = KIND[it.kind] || KIND.d;
+    const f = FRIENDS[it.f % FRIENDS.length];
     const wrap = document.createElement('div');
     wrap.className = 'reveal';
-    wrap.innerHTML = '<div class="reveal-card"><div class="reveal-title">오늘의 스티커!</div>'
-      + '<div class="reveal-img">' + svg(idx) + '</div>'
+    wrap.innerHTML = '<div class="reveal-card"><div class="reveal-title">' + (view ? k.icon + ' ' + k.label + ' 스티커 · ' + dateText(it.day) : k.title) + '</div>'
+      + '<div class="reveal-img">' + svg(it.f) + '</div>'
       + '<div class="reveal-name">' + f.name + '</div>'
-      + '<div class="reveal-tip">눌러서 앨범에 붙이기</div></div>';
+      + (it.note ? '<div class="reveal-note">👍 ' + esc(it.note) + '</div>' : '')
+      + '<div class="reveal-tip">' + (view ? '눌러서 닫기' : '눌러서 앨범에 붙이기') + '</div></div>';
     wrap.addEventListener('click', () => { wrap.remove(); if (onClose) onClose(); });
     document.body.appendChild(wrap);
   }
 
-  window.Stickers = { FRIENDS, svg, award, renderAlbum, reveal, load };
+  window.Stickers = { FRIENDS, KIND, svg, award, praise, remove, list, load, card, renderAlbum, reveal, esc, dateText };
 })();
