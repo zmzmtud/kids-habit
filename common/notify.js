@@ -1,4 +1,4 @@
-/* 부모 휴대폰 알림 (ntfy): 누나가 생활습관 6가지를 다 하면 부모 휴대폰에 푸시 알림
+/* 부모 휴대폰 알림 (ntfy): 누나가 아침·저녁 생활습관을 다 하면 부모 휴대폰에 푸시 알림
    설정 창: 시계 카드를 3초 동안 길게 누르면 열림
    채널(토픽) 이름은 코드에 넣지 않고, 이 태블릿 브라우저에만 저장합니다.
    ntfy.sh 채널은 이름을 아는 사람 누구나 볼 수 있으니, 짐작하기 어려운 이름을 씁니다. */
@@ -70,7 +70,7 @@
     document.body.appendChild(el);
     const t = topic();
     el.innerHTML = '<div class="pm-box"><h3 class="pm-title">📱 부모님 휴대폰 알림 (ntfy)</h3>'
-      + '<p class="pm-help">생활습관 6가지를 다 하면 부모님 휴대폰 ntfy 앱으로 알려 드려요 (하루 한 번). '
+      + '<p class="pm-help">아침·저녁 생활습관을 다 하면 부모님 휴대폰 ntfy 앱으로 알려 드려요 (아침·저녁 각각 하루 한 번). '
       + '휴대폰 ntfy 앱에서 구독한 채널 이름과 똑같이 넣어 주세요. 이름은 이 태블릿에만 저장돼요.</p>'
       + '<div class="pm-status">' + (t ? '✅ 연결됨: ' + esc(t) : '⚪ 아직 연결 안 됨') + '</div>'
       + '<form class="pm-form"><input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" '
