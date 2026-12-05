@@ -286,21 +286,22 @@
       </div>
     </div>
 
-    <!-- 공부 할 일 (12/5 추가) -->
+    <!-- 매일 할 일 (12/5 '공부 할 일'로 추가, 12/6 이름 변경 + 장난감 정리) -->
     <div class="card study-card">
-      <h2>📚 공부 할 일</h2>
-      <div class="stars" id="sStars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
-      <div class="list c3">
+      <h2>📅 매일 할 일</h2>
+      <div class="stars" id="sStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="list">
         <button class="task" data-task="s-kumon"><span class="num">1</span><span class="ic">✏️</span><span class="label">구몬 공부</span></button>
         <button class="task" data-task="s-mom"><span class="num">2</span><span class="ic">🧮</span><span class="label">엄마랑 한글수학</span></button>
         <button class="task" data-task="s-read"><span class="num">3</span><span class="ic">📖</span><span class="label">책 읽기</span></button>
+        <button class="task" data-task="s-toys"><span class="num">4</span><span class="ic">🧸</span><span class="label">장난감 정리</span></button>
       </div>
     </div>
 
-    <!-- 스티커 앨범: 아침·저녁·공부 할 일을 각각 다 하면 1개씩 -->
+    <!-- 스티커 앨범: 아침·저녁·매일 할 일을 각각 다 하면 1개씩 -->
     <div class="card album-card">
       <h2>🎁 내 스티커 앨범 <button type="button" class="parent-btn" data-parent-menu>👍 칭찬 스티커</button></h2>
-      <p class="sub album-help">아침·저녁·공부를 각각 다 하면 1개씩! 잘한 일이 있으면 칭찬 스티커도 받아요.</p>
+      <p class="sub album-help">아침·저녁·매일 할 일을 각각 다 하면 1개씩! 잘한 일이 있으면 칭찬 스티커도 받아요.</p>
       <div id="album"></div>
     </div>
   </section>
@@ -319,13 +320,13 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/calendar.js?v=2"></script>
-<script src="../common/stickers.js?v=4"></script>
+<script src="../common/stickers.js?v=5"></script>
 <script src="../common/transfer.js?v=1"></script>
 <script src="../common/parent.js?v=4"></script>
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-lotion'];
   const EVENING = ['e-eat', 'e-pajama', 'e-shower', 'e-sleep'];
-  const STUDY = ['s-kumon', 's-mom', 's-read'];
+  const STUDY = ['s-kumon', 's-mom', 's-read', 's-toys'];   // 매일 할 일
   let ready = false;
   const cheered = { m: false, e: false, s: false };
 
@@ -361,7 +362,7 @@
       const group = kind === 'm' ? MORNING : kind === 's' ? STUDY : EVENING;
       if (!group.every(x => d[x])) { Sound.gameCoin(); return; }
       Sound.gameLevelUp();
-      // 아침·저녁·공부 할 일을 각각 모두 끝내면 스티커 1개
+      // 아침·저녁·매일 할 일을 각각 모두 끝내면 스티커 1개
       const today = Dash.nowParts().key;
       const item = Stickers.award(today, kind);
       if (item) {
@@ -378,7 +379,7 @@
       // 처음 열 때는 축하 효과를 띄우지 않고, 다 채운 순간에만 띄움
       if (ready && m && !cheered.m) Dash.celebrate(['⭐', '🌟', '🎈', '🎉']);
       if (ready && e && !cheered.e) Dash.celebrate(['⭐', '🌙', '🎈', '🎉']);
-      if (ready && st && !cheered.s) Dash.celebrate(['📚', '⭐', '✏️', '🎉']);
+      if (ready && st && !cheered.s) Dash.celebrate(['📅', '⭐', '🧸', '🎉']);
       cheered.m = m; cheered.e = e; cheered.s = st;
       ready = true;
     }
