@@ -72,13 +72,13 @@
 
   /* ---------- 스티커 모으기 (날짜가 바뀌어도 계속 쌓임) ---------- */
   // 저장 모양: { next: 다음 친구 번호, items: [{ id, day, t, kind, f, note }], awarded: { 날짜: { m: 1, e: 1 } } }
-  // kind: 'm' 아침 완료, 'e' 저녁 완료, 's' 공부 완료, 'p' 칭찬, 'd' 예전 방식(하루 1개)
+  // kind: 'm' 아침 완료, 'e' 저녁 완료, 's' 매일 할 일 완료, 'p' 칭찬, 'd' 예전 방식(하루 1개)
   const KEY = 'son-stickers-v2';
   const OLD_KEY = 'son-stickers';
   const KIND = {
     m: { label: '아침', icon: '☀️', title: '아침 스티커!' },
     e: { label: '저녁', icon: '🌙', title: '저녁 스티커!' },
-    s: { label: '공부', icon: '📚', title: '공부 스티커!' },
+    s: { label: '매일', icon: '📅', title: '매일 스티커!' },
     p: { label: '칭찬', icon: '👍', title: '칭찬 스티커!' },
     d: { label: '하루', icon: '⭐', title: '오늘의 스티커!' },
   };
@@ -113,7 +113,7 @@
     return item;
   }
 
-  // 아침('m')·저녁('e')·공부('s')를 다 하면 하루에 한 번씩 스티커. 이미 받았으면 null
+  // 아침('m')·저녁('e')·매일 할 일('s')를 다 하면 하루에 한 번씩 스티커. 이미 받았으면 null
   // (부모가 스티커를 떼도 같은 날 다시 체크해서 또 받지는 않음)
   function award(dayKey, kind) {
     const d = load();
@@ -175,7 +175,7 @@
     let html = '<div class="album-count">모은 스티커 <b>' + items.length + '</b>개</div><div class="album">';
     if (!a.m) html += locked('아침 친구', '아침 다 하면!');
     if (!a.e) html += locked('저녁 친구', '저녁 다 하면!');
-    if (!a.s) html += locked('공부 친구', '공부 다 하면!');
+    if (!a.s) html += locked('매일 친구', '매일 다 하면!');
     items.forEach(it => { html += card(it, todayKey); });
     html += '</div>';
     el.innerHTML = html;
