@@ -158,7 +158,7 @@
 </main>
 
 <script src="../common/dashboard.js?v=3"></script>
-<script src="../common/sound.js?v=3"></script>
+<script src="../common/sound.js?v=4"></script>
 <script src="../common/calendar.js?v=1"></script>
 <script src="../common/notify.js?v=1"></script>
 <script>
@@ -225,7 +225,7 @@
       if (left <= WARN_MS) {
         box.classList.add('warn');
         msg.textContent = '⏳ 2분 남았어요. 슬슬 마무리해요';
-        if (!shower.warned) { shower.warned = true; tSave(); Sound.violaStep(1, [Sound.NOTE.A4]); }
+        if (!shower.warned) { shower.warned = true; tSave(); Sound.softAlarmOnce(); }
       } else {
         msg.textContent = '샤워 중이에요. 다 하면 "다 했어요"를 눌러요';
       }
@@ -233,7 +233,7 @@
       box.classList.add('over');
       time.textContent = '+' + mmss(left);
       msg.textContent = '⏰ 15분이 지났어요! 이제 나와요';
-      if (!shower.rang) { shower.rang = true; tSave(); Sound.violaPhrase(); setTimeout(Sound.violaPhrase, 2600); }
+      if (!shower.rang) { shower.rang = true; tSave(); Sound.softAlarm(4); }
     }
   }
   document.getElementById('tBtn').addEventListener('click', () => {

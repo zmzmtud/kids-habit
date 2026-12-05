@@ -108,8 +108,40 @@
     viola(NOTE.A4, 0.84, 1.1, 0.1);   // 마지막 음에 화음 하나
   }
 
+  /* ---------- 조용한 휴대폰 알람 소리 (타이머용) ---------- */
+  // 부드러운 사인파 종소리 (마림바 느낌), 작은 소리
+  function chime(freq, start, vol) {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime + start;
+    [[1, vol], [2, vol * 0.25], [4, vol * 0.06]].forEach(([mul, v]) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq * mul, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 / mul + 0.3);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 1.3);
+    });
+  }
+
+  // 띠-리-링 한 번 (미리 알림)
+  function softAlarmOnce(vol) {
+    const v = vol || 0.12;
+    chime(NOTE.E5, 0, v); chime(NOTE.G5, 0.18, v); chime(NOTE.C6, 0.36, v);
+  }
+
+  // 띠-리-링을 쉬어 가며 여러 번 (알람). 갈수록 아주 조금씩 커짐
+  function softAlarm(times) {
+    const n = times || 4;
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => softAlarmOnce(0.08 + i * 0.02), i * 1600);
+    }
+  }
+
   window.Sound = {
     NOTE,
-    gameCoin, gameLevelUp, violaStep, violaPhrase
+    gameCoin, gameLevelUp, violaStep, violaPhrase, softAlarmOnce, softAlarm
   };
 })();
