@@ -60,6 +60,8 @@
   /* ---------- 설정 창 ---------- */
   function esc(v) { return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+  let resetFn = null;   // 대시보드가 넘겨 주는 '오늘 기록 초기화' 함수
+
   function settings() {
     const old = document.querySelector('.pm-overlay'); if (old) old.remove();
     const el = document.createElement('div');
@@ -76,6 +78,7 @@
       + '<div class="pm-row"><button type="button" class="pm-new">추천 이름 만들기</button>'
       + '<button type="button" class="pm-test"' + (t ? '' : ' disabled') + '>테스트 알림 보내기</button>'
       + (t ? '<button type="button" class="pm-off">연결 끊기</button>' : '') + '</div>'
+      + (resetFn ? '<div class="pm-row"><button type="button" class="pm-off pm-reset">🔄 오늘 기록 초기화</button></div>' : '')
       + '<p class="pm-msg"></p><button class="pm-x" type="button">닫기</button></div>';
     const input = el.querySelector('input');
     const msg = el.querySelector('.pm-msg');
@@ -99,13 +102,24 @@
       catch (e) { msg.textContent = '보내지 못했어요. 인터넷 연결을 확인해 주세요.'; }
       tb.disabled = false;
     };
-    const off = el.querySelector('.pm-off');
+    const rs = el.querySelector('.pm-reset');
+    if (rs) rs.onclick = () => {
+      if (!rs.classList.contains('sure')) {   // 실수 방지: 한 번 더 눌러야 지움
+        rs.classList.add('sure');
+        rs.textContent = '정말 지울까요? 한 번 더 누르세요';
+        msg.textContent = '오늘 체크, 샤워 타이머, 오늘 보낸 알림 기록이 지워져요.';
+        return;
+      }
+      resetFn();
+    };
+    const off = el.querySelector('.pm-off:not(.pm-reset)');
     if (off) off.onclick = () => { setTopic(''); settings(); };
   }
 
   // 어떤 요소를 3초 길게 누르면 설정 창 열기
-  function bindLongPress(target) {
+  function bindLongPress(target, opts) {
     if (!target) return;
+    if (opts && opts.onReset) resetFn = opts.onReset;
     let timer;
     target.addEventListener('pointerdown', () => { timer = setTimeout(settings, 3000); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => target.addEventListener(ev, () => clearTimeout(timer)));
@@ -115,5 +129,11 @@
   window.addEventListener('online', flush);
   if (document.readyState === 'complete') flush(); else window.addEventListener('load', flush);
 
-  window.PhoneAlert = { topic, setTopic, notify, test, flush, settings, bindLongPress };
+  // 오늘 보낸 알림 기록 지우기 (다시 다 하면 또 알림이 가도록)
+  function forget(prefix) {
+    localStorage.setItem(SENT, JSON.stringify(read(SENT, []).filter(x => x.indexOf(prefix) !== 0)));
+    localStorage.setItem(QUEUE, JSON.stringify(read(QUEUE, []).filter(x => x.id.indexOf(prefix) !== 0)));
+  }
+
+  window.PhoneAlert = { topic, setTopic, notify, test, flush, settings, bindLongPress, forget };
 })();
