@@ -226,3 +226,12 @@
     celebrate
   };
 })();
+
+/* 예전 화면(update.js가 없는 페이지)이 캐시에 남아 있어도 새 버전을 찾을 수 있게,
+   모든 대시보드가 불러오는 이 파일에서 update.js를 한 번 더 불러옴 */
+(function () {
+  if (window.__updateCheck) return;
+  const s = document.createElement('script');
+  s.src = '../common/update.js?v=2';
+  document.head.appendChild(s);
+})();

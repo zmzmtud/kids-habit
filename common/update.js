@@ -4,6 +4,8 @@
    (체크 기록·스티커는 이 기기에 저장돼 있어서 새로고침해도 그대로예요) */
 (function () {
   'use strict';
+  if (window.__updateCheck) return;   // 두 번 실행되지 않게
+  window.__updateCheck = true;
 
   const LOADED = Date.parse(document.lastModified);   // 지금 화면의 페이지가 만들어진 시각 (서버 기준)
   const GUARD = 'update-reload-at';
