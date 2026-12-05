@@ -39,6 +39,7 @@
     font-size: 21px; font-weight: 800;
   }
   .task .ic { font-size: 62px; line-height: 1; }
+  .task .ic-svg { width: 1.3em; height: 1.3em; margin: -0.1em 0; display: block; }
   .task .num {
     position: absolute; top: 8px; left: 10px; width: 30px; height: 30px; border-radius: 50%;
     background: #e8f2ff; color: #1e5fae; font-size: 16px; display: grid; place-items: center;
@@ -267,7 +268,7 @@
       <h2>☀️ 아침에 할 일</h2>
       <div class="stars" id="mStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
       <div class="list">
-        <button class="task" data-task="m-eat"><span class="num">1</span><span class="ic">🍚</span><span class="label">밥 먹기</span></button>
+        <button class="task" data-task="m-eat"><span class="num">1</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="12" width="58" height="42" rx="9" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2"/><rect x="7" y="16" width="24" height="17" rx="5" fill="#fff"/><ellipse cx="19" cy="25" rx="9" ry="6" fill="#fafafa" stroke="#e0e0e0"/><g fill="#eee"><circle cx="15" cy="24" r="2"/><circle cx="20" cy="22" r="2"/><circle cx="23" cy="26" r="2"/><circle cx="17" cy="28" r="2"/></g><rect x="34" y="16" width="23" height="17" rx="5" fill="#fff"/><ellipse cx="45.5" cy="25" rx="9" ry="6" fill="#ff8a50"/><circle cx="42" cy="24" r="2" fill="#ffd180"/><circle cx="48" cy="26" r="1.8" fill="#8bc34a"/><rect x="7" y="36" width="15" height="14" rx="4" fill="#fff"/><path d="M10 45 q4-6 9 0" fill="#66bb6a"/><circle cx="12" cy="42" r="2" fill="#43a047"/><circle cx="17" cy="41" r="2" fill="#81c784"/><rect x="24.5" y="36" width="15" height="14" rx="4" fill="#fff"/><rect x="27" y="40" width="10" height="7" rx="2" fill="#ffca28"/><rect x="29" y="38" width="6" height="3" rx="1.5" fill="#ffb300"/><rect x="42" y="36" width="15" height="14" rx="4" fill="#fff"/><circle cx="46.5" cy="43" r="2.5" fill="#e53935"/><circle cx="52" cy="42" r="2.5" fill="#ef5350"/><circle cx="49" cy="46" r="2.3" fill="#c62828"/></svg></span><span class="label">밥 먹기</span></button>
         <button class="task" data-task="m-teeth"><span class="num">2</span><span class="ic">🪥</span><span class="label">양치하기</span></button>
         <button class="task" data-task="m-dress"><span class="num">3</span><span class="ic">👕</span><span class="label">옷 입기</span></button>
         <button class="task" data-task="m-lotion"><span class="num">4</span><span class="ic">🧴</span><span class="label">로션 바르기</span></button>
@@ -279,8 +280,8 @@
       <h2>🌙 저녁에 할 일</h2>
       <div class="stars" id="eStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
       <div class="list">
-        <button class="task" data-task="e-eat"><span class="num">1</span><span class="ic">🍛</span><span class="label">밥 먹기</span></button>
-        <button class="task" data-task="e-pajama"><span class="num">2</span><span class="ic">👚</span><span class="label">잠옷 갈아입기</span></button>
+        <button class="task" data-task="e-eat"><span class="num">1</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="12" width="58" height="42" rx="9" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2"/><rect x="7" y="16" width="24" height="17" rx="5" fill="#fff"/><ellipse cx="19" cy="25" rx="9" ry="6" fill="#fafafa" stroke="#e0e0e0"/><g fill="#eee"><circle cx="15" cy="24" r="2"/><circle cx="20" cy="22" r="2"/><circle cx="23" cy="26" r="2"/><circle cx="17" cy="28" r="2"/></g><rect x="34" y="16" width="23" height="17" rx="5" fill="#fff"/><ellipse cx="45.5" cy="25" rx="9" ry="6" fill="#ff8a50"/><circle cx="42" cy="24" r="2" fill="#ffd180"/><circle cx="48" cy="26" r="1.8" fill="#8bc34a"/><rect x="7" y="36" width="15" height="14" rx="4" fill="#fff"/><path d="M10 45 q4-6 9 0" fill="#66bb6a"/><circle cx="12" cy="42" r="2" fill="#43a047"/><circle cx="17" cy="41" r="2" fill="#81c784"/><rect x="24.5" y="36" width="15" height="14" rx="4" fill="#fff"/><rect x="27" y="40" width="10" height="7" rx="2" fill="#ffca28"/><rect x="29" y="38" width="6" height="3" rx="1.5" fill="#ffb300"/><rect x="42" y="36" width="15" height="14" rx="4" fill="#fff"/><circle cx="46.5" cy="43" r="2.5" fill="#e53935"/><circle cx="52" cy="42" r="2.5" fill="#ef5350"/><circle cx="49" cy="46" r="2.3" fill="#c62828"/></svg></span><span class="label">밥 먹기</span></button>
+        <button class="task" data-task="e-pajama"><span class="num">2</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 8 L28 8 Q32 13 36 8 L44 8 L56 18 L50 27 L45 23 L45 36 L19 36 L19 23 L14 27 L8 18 Z" fill="#5c6bc0" stroke="#283593" stroke-width="2" stroke-linejoin="round"/><path d="M28 8 Q32 15 36 8" fill="none" stroke="#283593" stroke-width="2"/><g fill="#fff59d"><path d="M25 17 l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z"/><circle cx="38" cy="27" r="2.2"/><path d="M38 15 a3.5 3.5 0 1 0 3 5 a2.8 2.8 0 1 1-3-5z"/></g><g fill="#ffe082" stroke="#283593" stroke-width="1"><circle cx="32" cy="18" r="1.4"/><circle cx="32" cy="24" r="1.4"/><circle cx="32" cy="30" r="1.4"/></g><path d="M19 38 L45 38 L46 58 L35 58 L32 44 L29 58 L18 58 Z" fill="#3949ab" stroke="#283593" stroke-width="2" stroke-linejoin="round"/><g fill="#fff59d"><circle cx="24" cy="47" r="1.8"/><circle cx="40" cy="51" r="1.8"/><circle cx="26" cy="54" r="1.4"/></g></svg></span><span class="label">잠옷 갈아입기</span></button>
         <button class="task" data-task="e-shower"><span class="num">3</span><span class="ic">🛁</span><span class="label">샤워·양치</span></button>
         <button class="task" data-task="e-sleep"><span class="num">4</span><span class="ic">😴</span><span class="label">잠자기</span></button>
       </div>
@@ -292,9 +293,9 @@
       <div class="stars" id="sStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
       <div class="list">
         <button class="task" data-task="s-kumon"><span class="num">1</span><span class="ic">✏️</span><span class="label">구몬 공부</span></button>
-        <button class="task" data-task="s-mom"><span class="num">2</span><span class="ic">🧮</span><span class="label">엄마랑 한글수학</span></button>
+        <button class="task" data-task="s-mom"><span class="num">2</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="4" width="27" height="27" rx="7" fill="#ff8a65"/><rect x="33" y="4" width="27" height="27" rx="7" fill="#4fc3f7"/><rect x="4" y="33" width="27" height="27" rx="7" fill="#81c784"/><rect x="33" y="33" width="27" height="27" rx="7" fill="#ffd54f"/><g font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="900" font-size="21" text-anchor="middle" fill="#fff"><text x="17.5" y="25">ㄱ</text><text x="46.5" y="25">ㅏ</text><text x="17.5" y="54">1</text><text x="46.5" y="54" fill="#8d6e00">2</text></g></svg></span><span class="label">한글수학 공부</span></button>
         <button class="task" data-task="s-read"><span class="num">3</span><span class="ic">📖</span><span class="label">책 읽기</span></button>
-        <button class="task" data-task="s-toys"><span class="num">4</span><span class="ic">🧸</span><span class="label">장난감 정리</span></button>
+        <button class="task" data-task="s-toys"><span class="num">4</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="40" width="24" height="16" rx="3" fill="#e53935" stroke="#b71c1c" stroke-width="1.5"/><rect x="34" y="40" width="24" height="16" rx="3" fill="#1e88e5" stroke="#0d47a1" stroke-width="1.5"/><rect x="18" y="22" width="28" height="16" rx="3" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/><rect x="24" y="6" width="16" height="14" rx="3" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/><g fill="#ef5350" stroke="#b71c1c" stroke-width="1"><rect x="10" y="36" width="6" height="5" rx="1.5"/><rect x="20" y="36" width="6" height="5" rx="1.5" opacity="0"/></g><g fill="#42a5f5" stroke="#0d47a1" stroke-width="1"><rect x="48" y="36" width="6" height="5" rx="1.5"/></g><g fill="#ffee58" stroke="#f9a825" stroke-width="1"><rect x="20" y="18" width="5" height="5" rx="1.5"/><rect x="40" y="18" width="5" height="5" rx="1.5"/></g><g fill="#66bb6a" stroke="#1b5e20" stroke-width="1"><rect x="26" y="2" width="5" height="5" rx="1.5"/><rect x="33" y="2" width="5" height="5" rx="1.5"/></g></svg></span><span class="label">장난감 정리</span></button>
       </div>
     </div>
 
@@ -379,7 +380,7 @@
       // 처음 열 때는 축하 효과를 띄우지 않고, 다 채운 순간에만 띄움
       if (ready && m && !cheered.m) Dash.celebrate(['⭐', '🌟', '🎈', '🎉']);
       if (ready && e && !cheered.e) Dash.celebrate(['⭐', '🌙', '🎈', '🎉']);
-      if (ready && st && !cheered.s) Dash.celebrate(['📅', '⭐', '🧸', '🎉']);
+      if (ready && st && !cheered.s) Dash.celebrate(['📅', '⭐', '🧱', '🎉']);
       cheered.m = m; cheered.e = e; cheered.s = st;
       ready = true;
     }
