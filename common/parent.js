@@ -132,7 +132,35 @@
     body.innerHTML = '<p class="pm-help">오늘 체크한 할 일을 모두 지우고 처음부터 다시 시작해요. '
       + '모아 둔 스티커와 칭찬 기록은 지워지지 않아요.</p>'
       + '<div class="pm-row"><button type="button" class="pm-off pm-reset">🔄 오늘 기록 초기화</button></div>'
-      + '<p class="pm-msg"></p>';
+      + '<p class="pm-msg"></p>'
+      + '<h4 class="pm-sub">📲 기록 옮기기 (Safari ↔ 홈 화면 앱)</h4>'
+      + '<p class="pm-help">Safari와 홈 화면 앱은 기록을 따로 저장해요. 기록이 있는 쪽에서 <b>복사</b>하고, '
+      + '다른 쪽에서 <b>붙여넣기</b>하면 스티커·칭찬 기록·오늘 체크·가족 일정 연결이 합쳐져요. 지워지는 것은 없어요.</p>'
+      + '<div class="pm-row"><button type="button" class="pm-copy">📋 이 기기 기록 복사</button></div>'
+      + '<textarea class="pm-code" readonly hidden></textarea>'
+      + '<textarea class="pm-paste" placeholder="여기를 길게 눌러 붙여넣기"></textarea>'
+      + '<div class="pm-row"><button type="button" class="pm-import">📥 붙여넣은 기록 합치기</button></div>'
+      + '<p class="pm-msg pm-tmsg"></p>';
+    const tmsg = body.querySelector('.pm-tmsg');
+    const code = body.querySelector('.pm-code');
+    body.querySelector('.pm-copy').onclick = async () => {
+      const c = Transfer.makeCode(opts.transferKeys || []);
+      code.value = c; code.hidden = false;
+      code.focus(); code.select(); code.setSelectionRange(0, c.length);
+      tmsg.textContent = (await Transfer.copy(c))
+        ? '✅ 복사했어요. 이제 다른 쪽(Safari 또는 홈 화면 앱)을 열어 아래 칸에 붙여넣어 주세요.'
+        : '위 칸의 글자를 길게 눌러 "모두 선택 → 복사" 해 주세요.';
+    };
+    body.querySelector('.pm-import').onclick = () => {
+      const v = body.querySelector('.pm-paste').value;
+      try {
+        Transfer.apply(v);
+        tmsg.textContent = '✅ 합쳤어요! 잠시 뒤 새로고침해요.';
+        setTimeout(() => location.reload(), 1200);
+      } catch (e) {
+        tmsg.textContent = '코드가 올바르지 않아요. KH1: 로 시작하는 글자 전체를 붙여넣어 주세요.';
+      }
+    };
     const rs = body.querySelector('.pm-reset');
     const msg = body.querySelector('.pm-msg');
     rs.onclick = () => {
