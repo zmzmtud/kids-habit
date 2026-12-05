@@ -45,10 +45,24 @@
   .status.late { background: #ffe1dc; color: #b23b2a; }
   .status.good { background: #dff6e6; color: #1d7a43; }
   .count { font-size: 15px; font-weight: 600; opacity: .75; }
-  .habit-card .list { grid-template-columns: 1fr; gap: 10px; }   /* 한 줄에 하나씩 */
-  .group { margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--line); }
+  /* 왼쪽 열: 시계 → 날씨 → 샤워 타이머 → 가족 일정, 오른쪽 열: 생활습관 */
+  .wrap { padding: 14px 18px; gap: 14px; grid-template-areas: "clock tasks" "weather tasks" "timer tasks" "cal tasks"; grid-template-rows: auto auto auto 1fr; }
+  @media (orientation: portrait), (max-width: 900px) {
+    .wrap { grid-template-areas: "clock" "weather" "tasks" "timer" "cal"; grid-template-rows: auto; }
+  }
+  .timer-card { grid-area: timer; padding: 0; }
+  .timer-card .timer { margin-top: 0; padding: 16px 20px; border-radius: var(--radius); background: transparent; box-shadow: none; }
+  .timer-card .timer.over { background: #ffe1dc; box-shadow: inset 0 0 0 3px #ff8a7a; }
+  .timer-card .timer.ok { background: #dff6e6; box-shadow: inset 0 0 0 2px #7fd09d; }
+  .habit-card { padding-bottom: 14px; }
+  .habit-card h2 { margin-bottom: 4px; }
+  .habit-card .list { grid-template-columns: 1fr; gap: 6px; }   /* 한 줄에 하나씩 */
+  .habit-card .progress { height: 8px; margin: 2px 0 8px; }
+  .habit-card .task .ic { font-size: 24px; }
+  .habit-card .task .box { width: 28px; height: 28px; }
+  .group { margin-top: 8px; padding-top: 6px; border-top: 2px dashed var(--line); }
   .group:first-of-type { border-top: none; padding-top: 0; margin-top: 6px; }
-  .group h3 { font-size: 20px; color: var(--title); display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .group h3 { font-size: 18px; color: var(--title); display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
   .group h3 .sub { font-size: 14px; font-weight: 700; opacity: .7; }
   .g-count { margin-left: auto; font-size: 15px; font-weight: 700; opacity: .75; }
   .group.all h3 .g-count { opacity: 1; color: #1d7a43; }
@@ -56,7 +70,7 @@
   .group.free .task.done .box { background: #f2c14e; border-color: #f2c14e; }
   body[data-period="morning"] .group[data-group="e"],
   body[data-period="evening"] .group[data-group="m"] { opacity: .62; }
-  .habit-card .task { min-height: 64px; font-size: 22px; white-space: normal; word-break: keep-all; line-height: 1.25; }
+  .habit-card .task { min-height: 44px; padding: 4px 14px; font-size: 19px; white-space: normal; word-break: keep-all; line-height: 1.25; }
   .habit-card .task small { font-size: 15px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #ece4ff; color: var(--title); margin-left: 4px; vertical-align: 2px; }
 
   .timer { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.9);
@@ -132,6 +146,19 @@
     <div class="w-body"><p class="w-error">날씨를 불러오는 중이에요…</p></div>
   </section>
 
+  <!-- 샤워 15분 타이머 (12/5: 목록 스크롤을 줄이려고 날씨 밑으로 옮김) -->
+  <section class="card timer-card">
+    <div class="timer" id="timer">
+      <div class="t-head">🚿 샤워 타이머 <span class="sub">15분</span></div>
+      <div class="t-row">
+        <div class="t-time" id="tTime">15:00</div>
+        <button type="button" class="t-btn" id="tBtn">▶ 시작</button>
+      </div>
+      <div class="t-bar"><i id="tBar"></i></div>
+      <div class="t-msg" id="tMsg">샤워하러 가기 전에 시작을 눌러요</div>
+    </div>
+  </section>
+
   <!-- 3. 가족 캘린더 (나중에 연동) -->
   <section class="card cal">
     <h2>📅 가족 일정</h2>
@@ -162,17 +189,6 @@
         <button class="task" data-task="e-stretch"><span class="ic">🤸‍♀️</span><span class="label">스트레칭 하기</span><span class="box"></span></button>
         <button class="task" data-task="e-shower"><span class="ic">🚿</span><span class="label">샤워시간 지키기</span><span class="box"></span></button>
         <button class="task" data-task="e-math"><span class="ic">📐</span><span class="label">수학 문제집 2장 풀기</span><span class="box"></span></button>
-        </div>
-
-        <!-- 샤워 15분 타이머 -->
-        <div class="timer" id="timer">
-          <div class="t-head">🚿 샤워 타이머 <span class="sub">15분</span></div>
-          <div class="t-row">
-            <div class="t-time" id="tTime">15:00</div>
-            <button type="button" class="t-btn" id="tBtn">▶ 시작</button>
-          </div>
-          <div class="t-bar"><i id="tBar"></i></div>
-          <div class="t-msg" id="tMsg">샤워하러 가기 전에 시작을 눌러요</div>
         </div>
       </div>
 
