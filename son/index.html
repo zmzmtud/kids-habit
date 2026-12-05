@@ -177,14 +177,14 @@
       </div>
     </div>
 
-    <!-- 5-5 ~ 5-8. 저녁 -->
+    <!-- 5-5 ~ 5-8. 저녁 (12/5: 구몬 빼고 옷 벗기 추가) -->
     <div class="card evening-card">
       <h2>🌙 저녁에 할 일</h2>
       <div class="stars" id="eStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
       <div class="list">
         <button class="task" data-task="e-eat"><span class="num">1</span><span class="ic">🍛</span><span class="label">밥 먹기</span></button>
-        <button class="task" data-task="e-shower"><span class="num">2</span><span class="ic">🛁</span><span class="label">샤워·양치</span></button>
-        <button class="task" data-task="e-kumon"><span class="num">3</span><span class="ic">✏️</span><span class="label">구몬 공부</span></button>
+        <button class="task" data-task="e-undress"><span class="num">2</span><span class="ic">🧺</span><span class="label">옷 벗기</span></button>
+        <button class="task" data-task="e-shower"><span class="num">3</span><span class="ic">🛁</span><span class="label">샤워·양치</span></button>
         <button class="task" data-task="e-sleep"><span class="num">4</span><span class="ic">😴</span><span class="label">잠자기</span></button>
       </div>
     </div>
@@ -205,7 +205,7 @@
 <script src="../common/parent.js?v=2"></script>
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-kumon'];
-  const EVENING = ['e-eat', 'e-shower', 'e-kumon', 'e-sleep'];
+  const EVENING = ['e-eat', 'e-undress', 'e-shower', 'e-sleep'];
   let ready = false;
   const cheered = { m: false, e: false };
 
