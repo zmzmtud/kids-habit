@@ -45,7 +45,9 @@
   .status.late { background: #ffe1dc; color: #b23b2a; }
   .status.good { background: #dff6e6; color: #1d7a43; }
   .count { font-size: 15px; font-weight: 600; opacity: .75; }
-  .habit-card .task { white-space: normal; word-break: keep-all; line-height: 1.25; }
+  .habit-card .list { grid-template-columns: 1fr; gap: 10px; }   /* 한 줄에 하나씩 */
+  .habit-card .task { min-height: 64px; font-size: 22px; white-space: normal; word-break: keep-all; line-height: 1.25; }
+  .habit-card .task small { font-size: 15px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #ece4ff; color: var(--title); margin-left: 4px; vertical-align: 2px; }
 
   .timer { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.9);
            box-shadow: inset 0 0 0 2px var(--line); }
@@ -134,7 +136,8 @@
       <div class="progress"><i id="hBar"></i></div>
       <div class="list">
         <button class="task" data-task="h-teeth"><span class="ic">🪥</span><span class="label">양치 똑바로 하기</span><span class="box"></span></button>
-        <button class="task" data-task="h-med"><span class="ic">💊</span><span class="label">두드러기 약 먹기</span><span class="box"></span></button>
+        <button class="task" data-task="h-med"><span class="ic">💊</span><span class="label">두드러기 약 먹기 <small>아침</small></span><span class="box"></span></button>
+        <button class="task" data-task="h-med-pm"><span class="ic">💊</span><span class="label">두드러기 약 먹기 <small>저녁</small></span><span class="box"></span></button>
         <button class="task" data-task="h-stretch"><span class="ic">🤸‍♀️</span><span class="label">스트레칭 하기</span><span class="box"></span></button>
         <button class="task" data-task="h-viola"><span class="ic">🎻</span><span class="label">비올라 연습하기</span><span class="box"></span></button>
         <button class="task" data-task="h-shower"><span class="ic">🚿</span><span class="label">샤워시간 지키기</span><span class="box"></span></button>
@@ -159,12 +162,12 @@
 <script src="../common/calendar.js?v=1"></script>
 <script src="../common/notify.js?v=1"></script>
 <script>
-  const HABITS = ['h-teeth', 'h-med', 'h-stretch', 'h-viola', 'h-shower'];
-  const LABEL = { 'h-teeth': '양치 똑바로 하기', 'h-med': '두드러기 약 먹기', 'h-stretch': '스트레칭 하기',
+  const HABITS = ['h-teeth', 'h-med', 'h-med-pm', 'h-stretch', 'h-viola', 'h-shower'];
+  const LABEL = { 'h-teeth': '양치 똑바로 하기', 'h-med': '두드러기 약 먹기 (아침)', 'h-med-pm': '두드러기 약 먹기 (저녁)', 'h-stretch': '스트레칭 하기',
                   'h-viola': '비올라 연습하기', 'h-shower': '샤워시간 지키기' };
   const SHOWER_MS = 15 * 60 * 1000;   // 샤워 타이머 15분
   const WARN_MS = 2 * 60 * 1000;      // 2분 남았을 때 미리 알림
-  const SCALE = [Sound.NOTE.D4, Sound.NOTE.E4, Sound.NOTE['F#4'], Sound.NOTE.G4];
+  const SCALE = [Sound.NOTE.D4, Sound.NOTE.E4, Sound.NOTE['F#4'], Sound.NOTE.G4, Sound.NOTE.A4];
   let done = {};
   let cheered = false;
   let ready = false;
@@ -245,7 +248,7 @@
     const st = document.getElementById('hStatus');
     if (h === HABITS.length) {
       st.className = 'status good';
-      st.textContent = '🎉 오늘의 생활습관 5가지를 모두 지켰어요!';
+      st.textContent = '🎉 오늘의 생활습관 6가지를 모두 지켰어요!';
     } else {
       st.className = 'status';
       st.textContent = '💪 스스로 하는 힘! ' + (HABITS.length - h) + '개 남았어요';
@@ -268,7 +271,7 @@
       }
       return line;
     });
-    PhoneAlert.notify('누나-' + today() + '-h', '누나가 생활습관 5가지를 모두 지켰어요 🎉', lines.join('\n') + '\n칭찬 한마디 해 주세요!', ['tada']);
+    PhoneAlert.notify('누나-' + today() + '-h6', '누나가 생활습관 6가지를 모두 지켰어요 🎉', lines.join('\n') + '\n칭찬 한마디 해 주세요!', ['tada']);
   }
 
   Dash.start({
