@@ -67,6 +67,7 @@
   .timer.over .t-time { color: #b23b2a; }
   .timer.over .t-bar > i { background: #ff8a7a; }
   .timer.ok { background: #dff6e6; box-shadow: inset 0 0 0 2px #7fd09d; }
+  .pm-row .pm-reset.sure { background: #ff6b6b; color: #fff; }
   @keyframes t-blink { to { box-shadow: inset 0 0 0 3px rgba(255,138,122,.3); } }
 </style>
 </head>
@@ -160,7 +161,7 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=5"></script>
 <script src="../common/calendar.js?v=1"></script>
-<script src="../common/notify.js?v=1"></script>
+<script src="../common/notify.js?v=2"></script>
 <script>
   const HABITS = ['h-teeth', 'h-med', 'h-med-pm', 'h-stretch', 'h-viola', 'h-shower'];
   const LABEL = { 'h-teeth': '양치 똑바로 하기', 'h-med': '두드러기 약 먹기 (아침)', 'h-med-pm': '두드러기 약 먹기 (저녁)', 'h-stretch': '스트레칭 하기',
@@ -256,7 +257,15 @@
   }
 
   // 부모님 휴대폰 알림 (ntfy): 시계 카드를 3초 길게 누르면 설정
-  PhoneAlert.bindLongPress(document.querySelector('.clock'));
+  // 설정 창 안의 '오늘 기록 초기화': 오늘 체크·샤워 타이머·오늘 보낸 알림 기록을 지우고 새로 시작
+  PhoneAlert.bindLongPress(document.querySelector('.clock'), {
+    onReset() {
+      localStorage.removeItem('daughter-habits');
+      localStorage.removeItem(TKEY);
+      PhoneAlert.forget('누나-' + today());
+      location.reload();
+    }
+  });
   function hm(t) {
     const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t)).split(':');
     return ((+p[0] % 24) < 12 ? '오전 ' : '오후 ') + ((+p[0] % 12) || 12) + ':' + p[1];
