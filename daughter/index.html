@@ -45,7 +45,27 @@
   .status.late { background: #ffe1dc; color: #b23b2a; }
   .status.good { background: #dff6e6; color: #1d7a43; }
   .count { font-size: 15px; font-weight: 600; opacity: .75; }
-  .note { font-size: 13px; opacity: .6; margin-top: 10px; }
+  .habit-card .task { white-space: normal; word-break: keep-all; line-height: 1.25; }
+
+  .timer { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.9);
+           box-shadow: inset 0 0 0 2px var(--line); }
+  .t-head { font-size: 18px; font-weight: 800; color: var(--title); }
+  .t-head .sub { font-size: 14px; font-weight: 600; opacity: .7; }
+  .t-row { display: flex; align-items: center; gap: 14px; margin: 6px 0 8px; }
+  .t-time { font-size: 52px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  .t-btn { margin-left: auto; font: inherit; font-size: 20px; font-weight: 800; padding: 12px 22px; border-radius: 16px;
+           border: none; background: var(--accent); color: #fff; cursor: pointer; }
+  .t-bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .t-bar > i { display: block; height: 100%; width: 0; background: #6fc3e8; border-radius: 999px; transition: width .9s linear; }
+  .t-msg { font-size: 16px; font-weight: 700; margin-top: 8px; min-height: 1.3em; }
+  .timer.run .t-btn { background: #6b7da8; }
+  .timer.warn .t-time { color: #d9822b; }
+  .timer.over { background: #ffe1dc; box-shadow: inset 0 0 0 3px #ff8a7a; }
+  .timer.run.over { animation: t-blink 1s infinite alternate; }
+  .timer.over .t-time { color: #b23b2a; }
+  .timer.over .t-bar > i { background: #ff8a7a; }
+  .timer.ok { background: #dff6e6; box-shadow: inset 0 0 0 2px #7fd09d; }
+  @keyframes t-blink { to { box-shadow: inset 0 0 0 3px rgba(255,138,122,.3); } }
 </style>
 </head>
 <body>
@@ -106,32 +126,30 @@
   </section>
 
   <section class="tasks">
-    <!-- 4-1. 아침 할 일 -->
-    <div class="card morning-card">
-      <h2>🌅 아침 할 일 <span class="sub">8시 30분까지</span></h2>
-      <div id="mStatus" class="status">-</div>
-      <div class="count" id="mCount"></div>
-      <div class="progress"><i id="mBar"></i></div>
+    <!-- 4. 올바른 생활습관 만들기 (12/5: 아침·저녁 할 일을 이 목록으로 바꿈) -->
+    <div class="card habit-card">
+      <h2>🌱 올바른 생활습관 만들기</h2>
+      <div id="hStatus" class="status">-</div>
+      <div class="count" id="hCount"></div>
+      <div class="progress"><i id="hBar"></i></div>
       <div class="list">
-        <button class="task" data-task="m-teeth"><span class="ic">🪥</span><span class="label">양치</span><span class="box"></span></button>
-        <button class="task" data-task="m-wash"><span class="ic">🧼</span><span class="label">세안</span><span class="box"></span></button>
-        <button class="task" data-task="m-study"><span class="ic">📚</span><span class="label">공부</span><span class="box"></span></button>
-        <button class="task" data-task="m-stretch"><span class="ic">🤸‍♀️</span><span class="label">스트레칭</span><span class="box"></span></button>
-        <button class="task" data-task="m-med"><span class="ic">💊</span><span class="label">두드러기약</span><span class="box"></span></button>
+        <button class="task" data-task="h-teeth"><span class="ic">🪥</span><span class="label">양치 똑바로 하기</span><span class="box"></span></button>
+        <button class="task" data-task="h-med"><span class="ic">💊</span><span class="label">두드러기 약 먹기</span><span class="box"></span></button>
+        <button class="task" data-task="h-stretch"><span class="ic">🤸‍♀️</span><span class="label">스트레칭 하기</span><span class="box"></span></button>
+        <button class="task" data-task="h-viola"><span class="ic">🎻</span><span class="label">비올라 연습하기</span><span class="box"></span></button>
+        <button class="task" data-task="h-shower"><span class="ic">🚿</span><span class="label">샤워시간 지키기</span><span class="box"></span></button>
       </div>
-    </div>
 
-    <!-- 4-2. 저녁 할 일 -->
-    <div class="card evening-card">
-      <h2>🌙 저녁 할 일</h2>
-      <div class="count" id="eCount"></div>
-      <div class="progress"><i id="eBar"></i></div>
-      <div class="list">
-        <button class="task" data-task="e-shower"><span class="ic">🚿</span><span class="label">샤워</span><span class="box"></span></button>
-        <button class="task" data-task="e-study"><span class="ic">📚</span><span class="label">공부</span><span class="box"></span></button>
-        <button class="task" data-task="e-med"><span class="ic">💊</span><span class="label">두드러기약</span><span class="box"></span></button>
+      <!-- 샤워 15분 타이머 -->
+      <div class="timer" id="timer">
+        <div class="t-head">🚿 샤워 타이머 <span class="sub">15분</span></div>
+        <div class="t-row">
+          <div class="t-time" id="tTime">15:00</div>
+          <button type="button" class="t-btn" id="tBtn">▶ 시작</button>
+        </div>
+        <div class="t-bar"><i id="tBar"></i></div>
+        <div class="t-msg" id="tMsg">샤워하러 가기 전에 시작을 눌러요</div>
       </div>
-      <p class="note">공부 목록은 곧 자세히 나눠질 예정이에요.</p>
     </div>
   </section>
 </main>
@@ -139,80 +157,115 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/calendar.js?v=1"></script>
-<script src="../common/alert.js?v=2"></script>
 <script>
-  const MORNING = ['m-teeth', 'm-wash', 'm-study', 'm-stretch', 'm-med'];
-  const EVENING = ['e-shower', 'e-study', 'e-med'];
-  const DEADLINE = 8 * 60 + 30; // 오전 8시 30분
+  const HABITS = ['h-teeth', 'h-med', 'h-stretch', 'h-viola', 'h-shower'];
+  const LABEL = { 'h-teeth': '양치 똑바로 하기', 'h-med': '두드러기 약 먹기', 'h-stretch': '스트레칭 하기',
+                  'h-viola': '비올라 연습하기', 'h-shower': '샤워시간 지키기' };
+  const SHOWER_MS = 15 * 60 * 1000;   // 샤워 타이머 15분
+  const WARN_MS = 2 * 60 * 1000;      // 2분 남았을 때 미리 알림
+  const SCALE = [Sound.NOTE.D4, Sound.NOTE.E4, Sound.NOTE['F#4'], Sound.NOTE.G4];
   let done = {};
-  let cheered = { m: false, e: false };
+  let cheered = false;
   let ready = false;
 
-  function update() {
-    const n = Dash.nowParts();
-    const m = MORNING.filter(id => done[id]).length;
-    const e = EVENING.filter(id => done[id]).length;
-    document.getElementById('mCount').textContent = m + ' / ' + MORNING.length + ' 완료';
-    document.getElementById('eCount').textContent = e + ' / ' + EVENING.length + ' 완료';
-    document.getElementById('mBar').style.width = (m / MORNING.length * 100) + '%';
-    document.getElementById('eBar').style.width = (e / EVENING.length * 100) + '%';
-
-    const st = document.getElementById('mStatus');
-    const nowMin = n.h * 60 + n.min;
-    if (m === MORNING.length) {
-      const last = Math.max(...MORNING.map(id => done[id]));
-      const t = new Date(last).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' });
-      const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(last)).split(':');
-      const ok = (+p[0] % 24) * 60 + (+p[1]) <= DEADLINE;
-      st.className = 'status good';
-      st.textContent = ok ? '🎉 ' + t + '에 다 끝냈어요! 시간 안에 해냈어요' : '👍 ' + t + '에 다 끝냈어요! 내일은 8시 30분 전에 도전!';
-    } else if (nowMin < DEADLINE) {
-      const left = DEADLINE - nowMin;
-      st.className = 'status';
-      st.textContent = '⏰ 8시 30분까지 ' + (left >= 60 ? Math.floor(left / 60) + '시간 ' : '') + (left % 60) + '분 남았어요';
+  /* ---------- 샤워 15분 타이머 (날짜가 바뀌면 처음부터) ---------- */
+  const TKEY = 'daughter-shower';
+  function today() { return Dash.nowParts().key; }
+  let shower;
+  try { shower = JSON.parse(localStorage.getItem(TKEY) || '{}'); } catch (e) { shower = {}; }
+  function tSave() { localStorage.setItem(TKEY, JSON.stringify(shower)); }
+  function mmss(ms) {
+    const s = Math.round(Math.abs(ms) / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function took(ms) {
+    const s = Math.round(ms / 1000), m = Math.floor(s / 60);
+    return (m ? m + '분 ' : '') + (s % 60) + '초';
+  }
+  function tStart() { shower = { day: today(), start: Date.now() }; tSave(); tPaint(); }
+  function tStop() {
+    if (!shower.start || shower.end) return;
+    shower.end = Date.now();
+    tSave(); tPaint();
+  }
+  function tPaint() {
+    if (shower.day !== today()) { shower = { day: today() }; tSave(); }
+    const box = document.getElementById('timer');
+    const time = document.getElementById('tTime');
+    const btn = document.getElementById('tBtn');
+    const bar = document.getElementById('tBar');
+    const msg = document.getElementById('tMsg');
+    box.className = 'timer';
+    if (!shower.start) {
+      time.textContent = mmss(SHOWER_MS);
+      bar.style.width = '0%';
+      btn.textContent = '▶ 시작';
+      msg.textContent = '샤워하러 가기 전에 시작을 눌러요';
+      return;
+    }
+    const used = (shower.end || Date.now()) - shower.start;
+    const left = SHOWER_MS - used;
+    bar.style.width = Math.min(100, used / SHOWER_MS * 100) + '%';
+    if (shower.end) {
+      box.classList.add(left >= 0 ? 'ok' : 'over');
+      time.textContent = mmss(used);
+      btn.textContent = '↺ 다시';
+      msg.textContent = left >= 0 ? '👏 ' + took(used) + ' 걸렸어요. 15분을 지켰어요!'
+                                  : '⌛ ' + took(used) + ' 걸렸어요. 다음엔 15분 안에 도전!';
+      return;
+    }
+    box.classList.add('run');
+    btn.textContent = '■ 다 했어요';
+    if (left > 0) {
+      time.textContent = mmss(left);
+      if (left <= WARN_MS) {
+        box.classList.add('warn');
+        msg.textContent = '⏳ 2분 남았어요. 슬슬 마무리해요';
+        if (!shower.warned) { shower.warned = true; tSave(); Sound.violaStep(1, [Sound.NOTE.A4]); }
+      } else {
+        msg.textContent = '샤워 중이에요. 다 하면 "다 했어요"를 눌러요';
+      }
     } else {
-      st.className = 'status late';
-      st.textContent = '⌛ 8시 30분이 지났어요. 남은 ' + (MORNING.length - m) + '개도 마저 해요';
+      box.classList.add('over');
+      time.textContent = '+' + mmss(left);
+      msg.textContent = '⏰ 15분이 지났어요! 이제 나와요';
+      if (!shower.rang) { shower.rang = true; tSave(); Sound.violaPhrase(); setTimeout(Sound.violaPhrase, 2600); }
     }
-
   }
+  document.getElementById('tBtn').addEventListener('click', () => {
+    if (shower.start && !shower.end) tStop(); else tStart();
+  });
 
-  // 부모님 메일 알림: 시계 카드를 3초 길게 누르면 연결 설정
-  const LABEL = { 'm-teeth': '양치', 'm-wash': '세안', 'm-study': '공부', 'm-stretch': '스트레칭', 'm-med': '두드러기약',
-                  'e-shower': '샤워', 'e-study': '공부', 'e-med': '두드러기약' };
-  ParentAlert.bindLongPress(document.querySelector('.clock'), '누나');
-  function hm(t) {
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t)).split(':');
-    return { min: (+p[0] % 24) * 60 + (+p[1]), text: ((+p[0] % 24) < 12 ? '오전 ' : '오후 ') + ((+p[0] % 12) || 12) + ':' + p[1] };
-  }
-  function alertParent(group, d) {
-    const isM = group === MORNING;
-    const lines = group.map(x => '✅ ' + LABEL[x] + ' (' + hm(d[x]).text + ')');
-    if (isM) {
-      const last = hm(Math.max(...group.map(x => d[x])));
-      lines.unshift(last.min <= DEADLINE ? '⏰ 8시 30분 안에 해냈어요!' : '⌛ 8시 30분은 지났지만 끝까지 해냈어요.', '');
+  /* ---------- 올바른 생활습관 목록 ---------- */
+  function update() {
+    const h = HABITS.filter(id => done[id]).length;
+    document.getElementById('hCount').textContent = h + ' / ' + HABITS.length + ' 완료';
+    document.getElementById('hBar').style.width = (h / HABITS.length * 100) + '%';
+    const st = document.getElementById('hStatus');
+    if (h === HABITS.length) {
+      st.className = 'status good';
+      st.textContent = '🎉 오늘의 생활습관 5가지를 모두 지켰어요!';
+    } else {
+      st.className = 'status';
+      st.textContent = '💪 스스로 하는 힘! ' + (HABITS.length - h) + '개 남았어요';
     }
-    ParentAlert.notify('누나', isM ? 'm' : 'e', Dash.nowParts().key, lines);
+    tPaint();
   }
 
   Dash.start({
-    store: 'daughter-tasks',
+    store: 'daughter-habits',
     onCheck(id, d) {
-      const group = MORNING.includes(id) ? MORNING : EVENING;
-      const n = group.filter(x => d[x]).length;
-      if (n === group.length) { Sound.violaPhrase(); alertParent(group, d); }
-      else Sound.violaStep(n, group === MORNING
-        ? [Sound.NOTE.D4, Sound.NOTE.E4, Sound.NOTE['F#4'], Sound.NOTE.G4]
-        : [Sound.NOTE.G3, Sound.NOTE.B3]);
+      if (id === 'h-shower') tStop();   // 샤워를 체크하면 타이머도 멈춤
+      const n = HABITS.filter(x => d[x]).length;
+      if (n === HABITS.length) Sound.violaPhrase();
+      else Sound.violaStep(n, SCALE);
     },
     onChange(d) {
       done = d;
-      const m = MORNING.every(id => done[id]);
-      const e = EVENING.every(id => done[id]);
+      const all = HABITS.every(id => done[id]);
       // 처음 열 때는 축하 효과를 띄우지 않고, 다 채운 순간에만 띄움
-      if (ready && m && !cheered.m) Dash.celebrate(['⭐', '🌸', '✨', '💜']);
-      if (ready && e && !cheered.e) Dash.celebrate(['🌙', '⭐', '✨', '💜']);
-      cheered.m = m; cheered.e = e;
+      if (ready && all && !cheered) Dash.celebrate(['⭐', '🌸', '✨', '💜', '🎻']);
+      cheered = all;
       ready = true;
       update();
     }
