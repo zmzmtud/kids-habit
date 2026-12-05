@@ -258,14 +258,15 @@
   </section>
 
   <section class="tasks">
-    <!-- 5-1 ~ 5-3. 아침 (12/5: 구몬은 공부 할 일로 옮김) -->
+    <!-- 아침 (12/5: 구몬은 공부 할 일로 옮김, 로션 바르기 추가) -->
     <div class="card morning-card">
       <h2>☀️ 아침에 할 일</h2>
-      <div class="stars" id="mStars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
-      <div class="list c3">
+      <div class="stars" id="mStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="list">
         <button class="task" data-task="m-eat"><span class="num">1</span><span class="ic">🍚</span><span class="label">밥 먹기</span></button>
         <button class="task" data-task="m-teeth"><span class="num">2</span><span class="ic">🪥</span><span class="label">양치하기</span></button>
         <button class="task" data-task="m-dress"><span class="num">3</span><span class="ic">👕</span><span class="label">옷 입기</span></button>
+        <button class="task" data-task="m-lotion"><span class="num">4</span><span class="ic">🧴</span><span class="label">로션 바르기</span></button>
       </div>
     </div>
 
@@ -316,7 +317,7 @@
 <script src="../common/stickers.js?v=4"></script>
 <script src="../common/parent.js?v=3"></script>
 <script>
-  const MORNING = ['m-eat', 'm-teeth', 'm-dress'];
+  const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-lotion'];
   const EVENING = ['e-eat', 'e-undress', 'e-shower', 'e-sleep'];
   const STUDY = ['s-kumon', 's-mom', 's-read'];
   let ready = false;
