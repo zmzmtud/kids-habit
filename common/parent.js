@@ -1,4 +1,4 @@
-/* 부모 메뉴 (동생 대시보드): 칭찬 스티커 주기, 칭찬 기록, 스티커 떼기, 메일 알림 연결
+/* 부모 메뉴 (동생 대시보드): 칭찬 스티커 주기, 칭찬 기록, 스티커 떼기
    아이가 실수로 들어오지 않도록 간단한 곱셈 문제를 맞혀야 열립니다. */
 (function () {
   'use strict';
@@ -49,7 +49,7 @@
   }
 
   /* ---------- 2. 부모 메뉴 ---------- */
-  const TABS = [['praise', '👍 칭찬 스티커'], ['log', '📝 칭찬 기록'], ['remove', '🗑 스티커 떼기'], ['alert', '📧 메일 알림']];
+  const TABS = [['praise', '👍 칭찬 스티커'], ['log', '📝 칭찬 기록'], ['remove', '🗑 스티커 떼기']];
 
   function panel(tab) {
     const el = overlay && overlay.querySelector('.pm-panel') ? overlay : open();
@@ -60,7 +60,7 @@
     el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => panel(b.dataset.tab));
     el.querySelector('.pm-x').onclick = close;
     const body = el.querySelector('.pm-body');
-    ({ praise: praiseTab, log: logTab, remove: removeTab, alert: alertTab })[tab](body);
+    ({ praise: praiseTab, log: logTab, remove: removeTab })[tab](body);
   }
 
   function praiseTab(body) {
@@ -124,36 +124,6 @@
         s.classList.add('sure');
       }
     });
-  }
-
-  function alertTab(body) {
-    const u = ParentAlert.url();
-    body.innerHTML = '<p class="pm-help">아침·저녁 할 일을 다 하면 부모님 메일로 알려 드려요. '
-      + '구글 Apps Script 웹 앱 주소를 넣어 주세요. 주소는 이 태블릿에만 저장돼요.</p>'
-      + '<div class="pm-status">' + (u ? '✅ 연결됨' : '⚪ 아직 연결 안 됨') + '</div>'
-      + '<form class="pm-form"><input type="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(u) + '">'
-      + '<button type="submit">저장</button></form>'
-      + '<div class="pm-row"><button type="button" class="pm-test"' + (u ? '' : ' disabled') + '>테스트 메일 보내기</button>'
-      + (u ? '<button type="button" class="pm-off">연결 끊기</button>' : '') + '</div>'
-      + '<p class="pm-msg"></p>';
-    const msg = body.querySelector('.pm-msg');
-    body.querySelector('form').onsubmit = e => {
-      e.preventDefault();
-      const v = body.querySelector('input').value.trim();
-      if (!ParentAlert.valid(v)) { msg.textContent = 'script.google.com 으로 시작하는 주소를 넣어 주세요'; return; }
-      ParentAlert.setUrl(v);
-      alertTab(body);
-      body.querySelector('.pm-msg').textContent = '저장했어요. 테스트 메일을 보내 확인해 보세요.';
-    };
-    const t = body.querySelector('.pm-test');
-    t.onclick = async () => {
-      t.disabled = true; msg.textContent = '보내는 중…';
-      try { await ParentAlert.test(opts.who || '아이'); msg.textContent = '📧 보냈어요! 메일함을 확인해 보세요.'; }
-      catch (e) { msg.textContent = '보내지 못했어요. 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'; }
-      t.disabled = false;
-    };
-    const off = body.querySelector('.pm-off');
-    if (off) off.onclick = () => { ParentAlert.setUrl(''); alertTab(body); };
   }
 
   window.ParentMenu = {
