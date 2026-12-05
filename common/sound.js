@@ -140,8 +140,13 @@
     }
   }
 
+  // 조용한 휴대폰 알림음: 체크 하나 = 띵-동 (짧고 작게)
+  function softNotify() {
+    chime(NOTE.G5, 0, 0.1); chime(NOTE.C6, 0.12, 0.08);
+  }
+
   window.Sound = {
     NOTE,
-    gameCoin, gameLevelUp, violaStep, violaPhrase, softAlarmOnce, softAlarm
+    gameCoin, gameLevelUp, violaStep, violaPhrase, softAlarmOnce, softAlarm, softNotify
   };
 })();
