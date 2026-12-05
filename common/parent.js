@@ -1,4 +1,5 @@
-/* 부모 메뉴 (동생 대시보드): 칭찬 스티커 주기, 칭찬 기록, 스티커 떼기
+/* 부모 메뉴 (동생 대시보드): 칭찬 스티커 주기, 칭찬 기록, 스티커 떼기, 설정(오늘 기록 초기화)
+   여는 법: 앨범의 '👍 칭찬 스티커' 버튼, 또는 시계 카드를 3초 길게 누르기 (설정 탭으로 열림)
    아이가 실수로 들어오지 않도록 간단한 곱셈 문제를 맞혀야 열립니다. */
 (function () {
   'use strict';
@@ -30,7 +31,8 @@
   }
 
   /* ---------- 1. 어른 확인 (곱셈 문제) ---------- */
-  function gate() {
+  function gate(first) {
+    const startTab = typeof first === 'string' ? first : 'praise';
     const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7);
     const el = open();
     el.innerHTML = '<div class="pm-box pm-gate">'
@@ -42,14 +44,14 @@
     el.querySelector('.pm-x').onclick = close;
     el.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      if (+input.value === a * b) panel('praise');
+      if (+input.value === a * b) panel(startTab);
       else { input.value = ''; input.placeholder = '다시 해 볼까요?'; input.classList.add('shake'); setTimeout(() => input.classList.remove('shake'), 400); }
     };
     setTimeout(() => input.focus(), 50);
   }
 
   /* ---------- 2. 부모 메뉴 ---------- */
-  const TABS = [['praise', '👍 칭찬 스티커'], ['log', '📝 칭찬 기록'], ['remove', '🗑 스티커 떼기']];
+  const TABS = [['praise', '👍 칭찬 스티커'], ['log', '📝 칭찬 기록'], ['remove', '🗑 스티커 떼기'], ['settings', '⚙️ 설정']];
 
   function panel(tab) {
     const el = overlay && overlay.querySelector('.pm-panel') ? overlay : open();
@@ -60,7 +62,7 @@
     el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => panel(b.dataset.tab));
     el.querySelector('.pm-x').onclick = close;
     const body = el.querySelector('.pm-body');
-    ({ praise: praiseTab, log: logTab, remove: removeTab })[tab](body);
+    ({ praise: praiseTab, log: logTab, remove: removeTab, settings: settingsTab })[tab](body);
   }
 
   function praiseTab(body) {
@@ -126,10 +128,37 @@
     });
   }
 
+  function settingsTab(body) {
+    body.innerHTML = '<p class="pm-help">오늘 체크한 할 일을 모두 지우고 처음부터 다시 시작해요. '
+      + '모아 둔 스티커와 칭찬 기록은 지워지지 않아요.</p>'
+      + '<div class="pm-row"><button type="button" class="pm-off pm-reset">🔄 오늘 기록 초기화</button></div>'
+      + '<p class="pm-msg"></p>';
+    const rs = body.querySelector('.pm-reset');
+    const msg = body.querySelector('.pm-msg');
+    rs.onclick = () => {
+      if (!rs.classList.contains('sure')) {   // 실수 방지: 한 번 더 눌러야 지움
+        rs.classList.add('sure');
+        rs.textContent = '정말 지울까요? 한 번 더 누르세요';
+        msg.textContent = '오늘 아침·저녁 체크가 모두 지워져요.';
+        return;
+      }
+      if (opts.onReset) opts.onReset();
+    };
+  }
+
+  // 길게 누르기(3초)로 부모 메뉴 열기
+  function bindLongPress(target, tab) {
+    if (!target) return;
+    let timer;
+    target.addEventListener('pointerdown', () => { timer = setTimeout(() => gate(tab), 3000); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => target.addEventListener(ev, () => clearTimeout(timer)));
+  }
+
   window.ParentMenu = {
     init(o) {
       opts = o || {};
-      document.querySelectorAll('[data-parent-menu]').forEach(b => b.addEventListener('click', gate));
+      document.querySelectorAll('[data-parent-menu]').forEach(b => b.addEventListener('click', () => gate('praise')));
+      bindLongPress(document.querySelector('.clock'), 'settings');
     }
   };
 })();
