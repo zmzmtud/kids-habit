@@ -19,22 +19,71 @@
 
   function body() { return document.querySelector('.cal .cal-body'); }
 
+  const URL_RE = /^https:\/\/script\.google(usercontent)?\.com\//;
+
+  // 붙여넣은 글 안에서 웹 앱 주소만 골라냄 (대시보드 연결 링크 #cal=... 를 붙여넣어도 됨)
+  function pickUrl(text) {
+    const m = String(text || '').match(/https:\/\/script\.google(?:usercontent)?\.com\/[^\s"'<>&#]+/);
+    return m ? m[0] : '';
+  }
+  function save(v) {
+    localStorage.setItem(KEY, v);
+    localStorage.removeItem(KEY + '-cache');
+    load();
+  }
+
   function showSetup(msg) {
     body().innerHTML =
       '<div class="cal-empty">' + (msg || '가족 캘린더를 연결해 주세요') + '</div>'
+      + '<div class="cal-setup"><button type="button" class="cal-paste">📋 복사한 주소 붙여넣어 연결</button></div>'
       + '<form class="cal-setup">'
-      + '<input type="url" placeholder="구글 Apps Script 웹 앱 주소 붙여넣기" required>'
+      + '<input type="url" placeholder="또는 여기에 주소 붙여넣기" required>'
       + '<button type="submit">연결</button></form>';
+    body().querySelector('.cal-paste').addEventListener('click', async () => {
+      let t = '';
+      try { t = await navigator.clipboard.readText(); } catch (e) { /* 허용 안 됨 */ }
+      const v = pickUrl(t);
+      if (v) save(v);
+      else showSetup('복사한 주소가 없어요. 주소를 먼저 복사하거나, 아래 칸을 길게 눌러 붙여넣어 주세요');
+    });
     body().querySelector('form').addEventListener('submit', e => {
       e.preventDefault();
-      const v = e.target.querySelector('input').value.trim();
-      if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) {
+      const v = pickUrl(e.target.querySelector('input').value);
+      if (!URL_RE.test(v)) {
         showSetup('script.google.com 으로 시작하는 주소를 넣어 주세요');
         return;
       }
-      localStorage.setItem(KEY, v);
-      load();
+      save(v);
     });
+  }
+
+  // 연결된 상태에서 제목을 2초 누르면: 주소 복사(홈 화면 앱에 옮길 때) / 새 주소 넣기
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+  function showManage() {
+    const url = localStorage.getItem(KEY);
+    if (!url) { showSetup('새 주소를 넣어 주세요'); return; }
+    body().innerHTML =
+      '<div class="cal-empty">Safari와 홈 화면 앱은 연결을 따로 저장해요.<br>'
+      + '<b>주소 복사</b> 후 다른 쪽에서 <b>📋 붙여넣어 연결</b>을 누르세요.</div>'
+      + '<div class="cal-setup"><button type="button" class="cal-copy">📋 연결 주소 복사</button>'
+      + '<button type="button" class="cal-new">새 주소 넣기</button>'
+      + '<button type="button" class="cal-back">닫기</button></div>';
+    body().querySelector('.cal-copy').addEventListener('click', async e => {
+      e.target.textContent = (await copyText(url)) ? '✅ 복사했어요' : '복사가 안 됐어요';
+    });
+    body().querySelector('.cal-new').addEventListener('click', () => {
+      localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-cache');
+      showSetup('새 주소를 넣어 주세요');
+    });
+    body().querySelector('.cal-back').addEventListener('click', load);
   }
 
   function render(data) {
@@ -83,11 +132,11 @@
     }
   }
 
-  // 제목을 길게(2초) 누르면 연결 주소를 다시 넣을 수 있음
+  // 제목을 길게(2초) 누르면 주소 복사·새 주소 넣기
   function bindReset() {
     const h = document.querySelector('.cal h2');
     let t;
-    const startPress = () => { t = setTimeout(() => { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-cache'); showSetup('새 주소를 넣어 주세요'); }, 2000); };
+    const startPress = () => { t = setTimeout(showManage, 2000); };
     const endPress = () => clearTimeout(t);
     h.addEventListener('pointerdown', startPress);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.addEventListener(ev, endPress));
@@ -100,7 +149,7 @@
     if (!m) return;
     let v = m[1];
     try { v = decodeURIComponent(v); } catch (e) {}
-    if (/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) {
+    if (URL_RE.test(v)) {
       localStorage.setItem(KEY, v);
       localStorage.removeItem(KEY + '-cache');
     }
