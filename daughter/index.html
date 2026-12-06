@@ -131,8 +131,8 @@
     .habit-card { display: flex; flex-direction: column; min-height: 0; }
     /* 남는 높이를 항목 수만큼 나눠 줄을 키움 (아침 3 : 저녁 5 : 자율 2) */
     .habit-card .group { display: flex; flex-direction: column; flex: 3 1 auto; }
-    .habit-card .group[data-group="e"] { flex-grow: 5; }
-    .habit-card .group.free { flex-grow: 2; }
+    .habit-card .group[data-group="e"] { flex-grow: 4; }
+    .habit-card .group.free { flex-grow: 5; }
     .habit-card .group .list { flex: 1; grid-auto-rows: 1fr; }
   }
 </style>
@@ -230,15 +230,17 @@
         <button class="task" data-task="e-med"><span class="ic">💊</span><span class="label">두드러기 약 먹기</span><span class="box"></span></button>
         <button class="task" data-task="e-stretch"><span class="ic">🤸‍♀️</span><span class="label">스트레칭 하기</span><span class="box"></span></button>
         <button class="task" data-task="e-shower"><span class="ic">🚿</span><span class="label">샤워시간 지키기</span><span class="box"></span></button>
-        <button class="task" data-task="e-math"><span class="ic">📐</span><span class="label">수학 문제집 2장 풀기</span><span class="box"></span></button>
         </div>
       </div>
 
       <div class="group free" data-group="f">
         <h3>🌟 스스로 하기 <span class="sub">자율</span></h3>
         <div class="list">
-        <button class="task" data-task="f-viola"><span class="ic">🎻</span><span class="label">비올라 연습하기</span><span class="box"></span></button>
+        <button class="task" data-task="f-viola"><span class="ic">🎻</span><span class="label">비올라 연습</span><span class="box"></span></button>
         <button class="task" data-task="f-kumon"><span class="ic">📝</span><span class="label">구몬 공부</span><span class="box"></span></button>
+        <button class="task" data-task="f-math"><span class="ic">📐</span><span class="label">수학 문제집</span><span class="box"></span></button>
+        <button class="task" data-task="f-social"><span class="ic">📚</span><span class="label">사회·과학 문제 또는 책 읽기</span><span class="box"></span></button>
+        <button class="task" data-task="f-korean"><span class="ic">✏️</span><span class="label">국어 문제집</span><span class="box"></span></button>
         </div>
       </div>
     </div>
@@ -254,12 +256,13 @@
   // 아침·저녁을 다 하면 부모님 휴대폰 알림. 스스로 하기(자율)는 체크만 하고 알림에서 빠짐
   const GROUPS = {
     m: { name: '아침', ids: ['m-teeth', 'm-med', 'm-stretch'] },
-    e: { name: '저녁', ids: ['e-teeth', 'e-med', 'e-stretch', 'e-shower', 'e-math'] }
+    e: { name: '저녁', ids: ['e-teeth', 'e-med', 'e-stretch', 'e-shower'] }
   };
   const LABEL = { 'm-teeth': '양치 똑바로 하기', 'm-med': '두드러기 약 먹기', 'm-stretch': '스트레칭 하기',
                   'e-teeth': '양치 똑바로 하기', 'e-med': '두드러기 약 먹기', 'e-stretch': '스트레칭 하기',
-                  'e-shower': '샤워시간 지키기', 'e-math': '수학 문제집 2장 풀기',
-                  'f-viola': '비올라 연습하기', 'f-kumon': '구몬 공부' };
+                  'e-shower': '샤워시간 지키기',
+                  'f-viola': '비올라 연습', 'f-kumon': '구몬 공부', 'f-math': '수학 문제집',
+                  'f-social': '사회·과학 문제 또는 책 읽기', 'f-korean': '국어 문제집' };
   const SHOWER_MS = 15 * 60 * 1000;   // 샤워 타이머 15분
   const WARN_MS = 2 * 60 * 1000;      // 2분 남았을 때 미리 알림
   let done = {};
