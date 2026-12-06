@@ -102,6 +102,8 @@ body {
 .cal-setup input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; }
 .cal-setup button { font: inherit; font-weight: 800; padding: 10px 16px; border-radius: 12px; border: none; background: var(--accent); color: #fff; }
 
+.cal-setup button.cal-paste { flex: 1; }
+.cal-setup button.cal-new, .cal-setup button.cal-back { background: var(--line); color: inherit; }
 .cal-empty { padding: 14px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; opacity: .75; font-size: 15px; }
 
 /* 할 일 버튼 공통 */
