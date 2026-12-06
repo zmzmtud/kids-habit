@@ -29,6 +29,7 @@
   .stars span.on { filter: none; opacity: 1; transform: scale(1.1); }
   .list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .list.c3 { grid-template-columns: repeat(3, 1fr); }
+  .list.c5 { grid-template-columns: repeat(5, 1fr); }
   @media (max-width: 700px) { .list, .list.c3 { grid-template-columns: repeat(2, 1fr); } }
   .task {
     position: relative;
@@ -91,6 +92,38 @@
   .pm-grid .sticker.sure::after { content: "한 번 더 누르면 떼요"; position: absolute; inset: auto 4px 4px; padding: 4px;
                                   border-radius: 10px; background: #ff6b6b; color: #fff; font-size: 12px; font-weight: 800; }
 
+  /* 선물 칸 (가족 일정 밑) */
+  .wrap { grid-template-areas: "clock tasks" "weather tasks" "cal tasks" "gift tasks"; grid-template-rows: auto auto auto 1fr; }
+  @media (orientation: portrait), (max-width: 900px) {
+    .wrap { grid-template-areas: "clock" "weather" "tasks" "cal" "gift"; grid-template-rows: auto; }
+  }
+  .gift { grid-area: gift; }
+  .gift textarea { width: 100%; resize: none; border: 3px dashed #ffb300; border-radius: 16px; background: #fffbe6;
+                   padding: 8px 12px; font: inherit; font-size: 28px; font-weight: 900; line-height: 1.25; color: #c2185b;
+                   user-select: text; -webkit-user-select: text; }
+  .gift textarea::placeholder { color: #e0b870; font-weight: 700; font-size: 20px; }
+
+  /* 스티커 앨범: 왼쪽 오늘의 별 3개, 오른쪽 5개 × 3줄 */
+  .album-wrap { display: flex; gap: 14px; align-items: stretch; }
+  .today-stars { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+                 padding: 8px 10px; border-radius: 18px; background: #fff8e1; box-shadow: inset 0 0 0 3px #ffe082; min-width: 96px; }
+  .ts-title { font-weight: 900; font-size: 15px; color: #e07a00; }
+  .ts { display: flex; align-items: center; gap: 6px; }
+  .ts-star { font-size: 26px; filter: grayscale(1); opacity: .3; transition: all .3s; }
+  .ts.on .ts-star { filter: none; opacity: 1; }
+  .ts.pop .ts-star { animation: pop .8s ease; }
+  .ts-label { font-size: 14px; font-weight: 800; }
+  .ts-help { font-size: 11px; opacity: .7; text-align: center; }
+  .board-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .board { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+  .cell { position: relative; display: grid; place-items: center; border-radius: 16px; background: #fff; min-height: 64px;
+          box-shadow: 0 3px 0 #d6e6f7, inset 0 0 0 2px #e3eefa; cursor: pointer; }
+  .cell svg { width: 60px; height: 60px; }
+  .cell.today { background: #fffbe6; box-shadow: 0 3px 0 #f2c94c, inset 0 0 0 3px #ffb300; }
+  .cell.empty { background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 2px #cfdcec; cursor: default; }
+  .cell.empty span { font-size: 16px; font-weight: 800; color: #b5c7dc; }
+  .cell-kind { position: absolute; top: 2px; right: 4px; font-size: 13px; }
+  .board-no { font-size: 13px; padding: 1px 8px; border-radius: 999px; background: #e8f2ff; color: #1e5fae; margin-left: 4px; }
   .reveal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
             background: rgba(20, 40, 80, .55); animation: fadein .3s; }
   .reveal-card { background: #fff; border-radius: 36px; padding: 28px 40px 24px; text-align: center;
@@ -107,7 +140,7 @@
     /* 높이는 실제로 보이는 화면 높이(--app-h, 아래 스크립트)에 맞춤: 예전 iPad Safari는 100vh가 주소창까지 포함함 */
     .wrap { height: 100vh; height: max(var(--app-h, 100vh), 520px); min-height: 0; align-items: stretch;
             grid-template-columns: minmax(320px, 0.8fr) minmax(0, 1.5fr);
-            grid-template-rows: auto auto minmax(0, 1fr); }
+            grid-template-rows: auto auto minmax(0, 1fr) auto; }
     .clock, .weather { align-self: start; }
     /* 왼쪽 열을 조금 촘촘하게 */
     .clock { padding: 10px 16px 12px; }
@@ -144,6 +177,14 @@
     .task { aspect-ratio: auto; min-height: 0; padding: 6px; }
     .task .ic { font-size: clamp(36px, 7vh, 62px); }
     .task.done::after { font-size: 36px; }
+    .gift { padding: 10px 14px; }
+    .gift h2 { font-size: 16px; margin-bottom: 4px; }
+    .gift textarea { font-size: 24px; padding: 6px 10px; }
+    .album-card .album-count { margin-bottom: 4px; }
+    .board { gap: 6px; }
+    .cell { min-height: 0; border-radius: 12px; }
+    .cell svg { width: auto; height: 100%; max-height: 44px; }
+    .cell.empty span { font-size: 13px; }
     .album-card { padding: 10px 18px 12px; }
     .album-card h2 { margin-bottom: 2px; }
     .album-help { display: none; }
@@ -182,6 +223,14 @@
     .task .num { width: 24px; height: 24px; font-size: 13px; top: 6px; left: 8px; }
     .task .ic { font-size: clamp(30px, 6.5vh, 48px); }
     .task.done::after { font-size: 28px; top: -8px; }
+    .gift { padding: 8px 12px; }
+    .gift textarea { font-size: 20px; padding: 4px 8px; }
+    .gift textarea::placeholder { font-size: 16px; }
+    .today-stars { min-width: 84px; padding: 4px 8px; gap: 2px; }
+    .ts-star { font-size: 20px; }
+    .ts-label { font-size: 12px; }
+    .ts-title { font-size: 13px; }
+    .cell svg { max-height: 36px; }
     .album-card { padding: 8px 14px 10px; }
     .album-card h2 { margin-bottom: 0; }
     .parent-btn { font-size: 13px; padding: 5px 10px; }
@@ -262,6 +311,12 @@
     <div class="cal-body"></div>
   </section>
 
+  <!-- 선물 적는 칸: 아이가 직접 적음 (이 기기에 저장) -->
+  <section class="card gift">
+    <h2>🎁 선물</h2>
+    <textarea id="gift" rows="2" maxlength="40" placeholder="받고 싶은 선물을 적어요"></textarea>
+  </section>
+
   <section class="tasks">
     <!-- 아침 (12/5: 구몬은 공부 할 일로 옮김, 로션 바르기 추가) -->
     <div class="card morning-card">
@@ -290,19 +345,20 @@
     <!-- 매일 할 일 (12/5 '공부 할 일'로 추가, 12/6 이름 변경 + 장난감 정리) -->
     <div class="card study-card">
       <h2>📅 매일 할 일</h2>
-      <div class="stars" id="sStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
-      <div class="list">
+      <div class="stars" id="sStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="list c5">
         <button class="task" data-task="s-kumon"><span class="num">1</span><span class="ic">✏️</span><span class="label">구몬 공부</span></button>
-        <button class="task" data-task="s-mom"><span class="num">2</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="4" width="27" height="27" rx="7" fill="#ff8a65"/><rect x="33" y="4" width="27" height="27" rx="7" fill="#4fc3f7"/><rect x="4" y="33" width="27" height="27" rx="7" fill="#81c784"/><rect x="33" y="33" width="27" height="27" rx="7" fill="#ffd54f"/><g font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="900" font-size="21" text-anchor="middle" fill="#fff"><text x="17.5" y="25">ㄱ</text><text x="46.5" y="25">ㅏ</text><text x="17.5" y="54">1</text><text x="46.5" y="54" fill="#8d6e00">2</text></g></svg></span><span class="label">한글수학 공부</span></button>
-        <button class="task" data-task="s-read"><span class="num">3</span><span class="ic">📖</span><span class="label">책 읽기</span></button>
-        <button class="task" data-task="s-toys"><span class="num">4</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="40" width="24" height="16" rx="3" fill="#e53935" stroke="#b71c1c" stroke-width="1.5"/><rect x="34" y="40" width="24" height="16" rx="3" fill="#1e88e5" stroke="#0d47a1" stroke-width="1.5"/><rect x="18" y="22" width="28" height="16" rx="3" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/><rect x="24" y="6" width="16" height="14" rx="3" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/><g fill="#ef5350" stroke="#b71c1c" stroke-width="1"><rect x="10" y="36" width="6" height="5" rx="1.5"/><rect x="20" y="36" width="6" height="5" rx="1.5" opacity="0"/></g><g fill="#42a5f5" stroke="#0d47a1" stroke-width="1"><rect x="48" y="36" width="6" height="5" rx="1.5"/></g><g fill="#ffee58" stroke="#f9a825" stroke-width="1"><rect x="20" y="18" width="5" height="5" rx="1.5"/><rect x="40" y="18" width="5" height="5" rx="1.5"/></g><g fill="#66bb6a" stroke="#1b5e20" stroke-width="1"><rect x="26" y="2" width="5" height="5" rx="1.5"/><rect x="33" y="2" width="5" height="5" rx="1.5"/></g></svg></span><span class="label">장난감 정리</span></button>
+        <button class="task" data-task="s-hangul"><span class="num">2</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="10" width="27" height="44" rx="8" fill="#ff8a65"/><rect x="33" y="10" width="27" height="44" rx="8" fill="#4fc3f7"/><g font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><text x="17.5" y="42" font-size="26">ㄱ</text><text x="46.5" y="42" font-size="26">ㅏ</text></g></svg></span><span class="label">한글 공부</span></button>
+        <button class="task" data-task="s-math"><span class="num">3</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="10" width="27" height="44" rx="8" fill="#81c784"/><rect x="33" y="10" width="27" height="44" rx="8" fill="#ffd54f"/><g font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><text x="17.5" y="43" font-size="28">1</text><text x="46.5" y="43" font-size="28" fill="#8d6e00">2</text></g></svg></span><span class="label">수학 공부</span></button>
+        <button class="task" data-task="s-read"><span class="num">4</span><span class="ic">📖</span><span class="label">책 읽기</span></button>
+        <button class="task" data-task="s-toys"><span class="num">5</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="40" width="24" height="16" rx="3" fill="#e53935" stroke="#b71c1c" stroke-width="1.5"/><rect x="34" y="40" width="24" height="16" rx="3" fill="#1e88e5" stroke="#0d47a1" stroke-width="1.5"/><rect x="18" y="22" width="28" height="16" rx="3" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/><rect x="24" y="6" width="16" height="14" rx="3" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/><g fill="#ef5350" stroke="#b71c1c" stroke-width="1"><rect x="10" y="36" width="6" height="5" rx="1.5"/><rect x="20" y="36" width="6" height="5" rx="1.5" opacity="0"/></g><g fill="#42a5f5" stroke="#0d47a1" stroke-width="1"><rect x="48" y="36" width="6" height="5" rx="1.5"/></g><g fill="#ffee58" stroke="#f9a825" stroke-width="1"><rect x="20" y="18" width="5" height="5" rx="1.5"/><rect x="40" y="18" width="5" height="5" rx="1.5"/></g><g fill="#66bb6a" stroke="#1b5e20" stroke-width="1"><rect x="26" y="2" width="5" height="5" rx="1.5"/><rect x="33" y="2" width="5" height="5" rx="1.5"/></g></svg></span><span class="label">장난감 정리</span></button>
       </div>
     </div>
 
-    <!-- 스티커 앨범: 아침·저녁·매일 할 일을 각각 다 하면 1개씩 -->
+    <!-- 스티커 앨범: 아침·저녁·매일 다 하면 별, 별 3개면 친구 스티커 1개. 5개 × 3줄 = 15칸 -->
     <div class="card album-card">
       <h2>🎁 내 스티커 앨범 <button type="button" class="parent-btn" data-parent-menu>👍 칭찬 스티커</button></h2>
-      <p class="sub album-help">아침·저녁·매일 할 일을 각각 다 하면 1개씩! 잘한 일이 있으면 칭찬 스티커도 받아요.</p>
+      <p class="sub album-help">아침·저녁·매일 할 일을 다 하면 별! 별 3개가 모이면 친구 스티커 1개! 15칸을 채워요.</p>
       <div id="album"></div>
     </div>
   </section>
@@ -321,13 +377,13 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/calendar.js?v=3"></script>
-<script src="../common/stickers.js?v=5"></script>
+<script src="../common/stickers.js?v=6"></script>
 <script src="../common/transfer.js?v=1"></script>
 <script src="../common/parent.js?v=4"></script>
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-lotion'];
   const EVENING = ['e-eat', 'e-pajama', 'e-shower', 'e-sleep'];
-  const STUDY = ['s-kumon', 's-mom', 's-read', 's-toys'];   // 매일 할 일
+  const STUDY = ['s-kumon', 's-hangul', 's-math', 's-read', 's-toys'];   // 매일 할 일
   let ready = false;
   const cheered = { m: false, e: false, s: false };
 
@@ -336,6 +392,11 @@
     document.querySelectorAll('#' + elId + ' span').forEach((s, i) => s.classList.toggle('on', i < n));
     return n === ids.length;
   }
+
+  // 선물 칸: 적는 대로 저장
+  const gift = document.getElementById('gift');
+  gift.value = localStorage.getItem('son-gift') || '';
+  gift.addEventListener('input', () => localStorage.setItem('son-gift', gift.value));
 
   const album = document.getElementById('album');
   let albumDay = Dash.nowParts().key;
@@ -347,7 +408,7 @@
   ParentMenu.init({
     refresh: refreshAlbum,
     // 기록 옮기기(Safari ↔ 홈 화면 앱)에 담을 것
-    transferKeys: ['son-stickers-v2', 'son-praise-log', 'son-tasks', 'family-calendar-url'],
+    transferKeys: ['son-stickers-v2', 'son-praise-log', 'son-tasks', 'family-calendar-url', 'son-gift'],
     // 오늘 기록 초기화: 오늘 체크만 비움 (모은 스티커·칭찬 기록은 그대로)
     onReset() {
       localStorage.removeItem('son-tasks');
@@ -363,13 +424,17 @@
       const group = kind === 'm' ? MORNING : kind === 's' ? STUDY : EVENING;
       if (!group.every(x => d[x])) { Sound.gameCoin(); return; }
       Sound.gameLevelUp();
-      // 아침·저녁·매일 할 일을 각각 모두 끝내면 스티커 1개
+      // 아침·저녁·매일 할 일을 다 하면 별 1개, 별 3개가 모이면 친구 스티커 1개
       const today = Dash.nowParts().key;
-      const item = Stickers.award(today, kind);
-      if (item) {
+      const got = Stickers.award(today, kind);
+      if (!got) return;
+      refreshAlbum();
+      const st = album.querySelector('.ts.on:nth-of-type(' + (['m', 'e', 's'].indexOf(kind) + 2) + ')');
+      if (st) { st.classList.add('pop'); setTimeout(() => st.classList.remove('pop'), 900); }
+      if (got.item) {
         setTimeout(() => {
           Sound.gameLevelUp();
-          Stickers.reveal(item, refreshAlbum);
+          Stickers.reveal(got.item, refreshAlbum);
         }, 1200);
       }
     },
