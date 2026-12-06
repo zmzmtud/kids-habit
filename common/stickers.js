@@ -80,7 +80,7 @@
     e: { label: '저녁', icon: '🌙', title: '저녁 스티커!' },
     s: { label: '매일', icon: '📅', title: '매일 스티커!' },
     p: { label: '칭찬', icon: '👍', title: '칭찬 스티커!' },
-    d: { label: '하루', icon: '⭐', title: '오늘의 스티커!' },
+    d: { label: '하루', icon: '⭐', title: '별 3개 모아서 새 친구!' },
   };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -113,8 +113,9 @@
     return item;
   }
 
-  // 아침('m')·저녁('e')·매일 할 일('s')를 다 하면 하루에 한 번씩 스티커. 이미 받았으면 null
-  // (부모가 스티커를 떼도 같은 날 다시 체크해서 또 받지는 않음)
+  // 별 받기: 아침('m')·저녁('e')·매일('s') 할 일을 다 하면 별 1개.
+  // 하루에 별 3개가 다 모이면 캐릭터 스티커 1개(kind 'd')를 돌려줌.
+  // 돌려주는 값: null(이미 받은 별) 또는 { stars: 받은 별 수, item: 새 스티커 또는 null }
   function award(dayKey, kind) {
     const d = load();
     const a = d.awarded[dayKey] || (d.awarded[dayKey] = {});
@@ -122,10 +123,14 @@
     a[kind] = 1;
     // 오래된 지급 기록은 정리 (최근 14일만 보관)
     Object.keys(d.awarded).sort().slice(0, -14).forEach(k => delete d.awarded[k]);
-    const item = add(d, dayKey, kind);
+    const stars = ['m', 'e', 's'].filter(k => a[k]).length;
+    let item = null;
+    if (stars === 3 && !a.d) { a.d = 1; item = add(d, dayKey, 'd'); }
     save(d);
-    return item;
+    return { stars: stars, item: item };
   }
+
+  function todayStars(dayKey) { return Object.assign({}, load().awarded[dayKey]); }
 
   // 칭찬 스티커 (부모가 직접 줌, 개수 제한 없음)
   function praise(dayKey, note) {
@@ -142,13 +147,13 @@
   }
 
   // 오늘 기록 초기화: 스티커는 그대로 두고, 오늘 받은 아침/저녁 스티커를 부모가 뗐다면 다시 받을 수 있게 함
+  // 오늘 기록 초기화: 스티커는 그대로 두고 오늘 받은 별을 다시 받을 수 있게 함
+  // (오늘의 캐릭터 스티커가 앨범에 남아 있으면 별도 그대로 둠: 같은 날 두 번 받지 않도록)
   function resetToday(dayKey) {
     const d = load();
     const a = d.awarded[dayKey];
     if (!a) return;
-    ['m', 'e', 's'].forEach(k => {
-      if (a[k] && !d.items.some(x => x.day === dayKey && x.kind === k)) delete a[k];
-    });
+    if (!d.items.some(x => x.day === dayKey && x.kind === 'd')) delete d.awarded[dayKey];
     save(d);
   }
 
@@ -164,23 +169,37 @@
       + '<div class="s-date">' + dateText(it.day) + '</div>' + (extra || '') + '</div>';
   }
 
-  function locked(label, sub) {
-    return '<div class="sticker locked"><div class="q">?</div><div class="s-name">' + label + '</div><div class="s-date">' + sub + '</div></div>';
-  }
+  const BOARD = 15;   // 한 판에 15칸 (5개 × 3줄)
 
   function renderAlbum(el, todayKey) {
     const d = load();
-    const items = list();
+    const items = d.items.slice().sort((a, b) => a.t - b.t);   // 오래된 것부터 칸을 채움
     const a = d.awarded[todayKey] || {};
-    let html = '<div class="album-count">모은 스티커 <b>' + items.length + '</b>개</div><div class="album">';
-    if (!a.m) html += locked('아침 친구', '아침 다 하면!');
-    if (!a.e) html += locked('저녁 친구', '저녁 다 하면!');
-    if (!a.s) html += locked('매일 친구', '매일 다 하면!');
-    items.forEach(it => { html += card(it, todayKey); });
-    html += '</div>';
+    const n = items.length;
+    const board = n === 0 ? 0 : Math.floor((n - 1) / BOARD);   // 지금 채우는 판 (0부터)
+    const onBoard = items.slice(board * BOARD, board * BOARD + BOARD);
+
+    const star = (k, label) => '<div class="ts' + (a[k] ? ' on' : '') + '"><span class="ts-star">⭐</span><span class="ts-label">' + label + '</span></div>';
+    let html = '<div class="album-wrap"><div class="today-stars">'
+      + '<div class="ts-title">오늘의 별</div>'
+      + star('m', '아침') + star('e', '저녁') + star('s', '매일')
+      + '<div class="ts-help">' + (a.d ? '오늘 친구 받았어요!' : '별 3개 = 친구 1명') + '</div></div>'
+      + '<div class="board-wrap"><div class="album-count">모은 스티커 <b>' + n + '</b>개'
+      + (board > 0 ? ' <span class="board-no">' + (board + 1) + '번째 판</span>' : '') + '</div><div class="board">';
+    for (let i = 0; i < BOARD; i++) {
+      const it = onBoard[i];
+      if (it) {
+        const k = KIND[it.kind] || KIND.d;
+        html += '<div class="cell' + (it.day === todayKey ? ' today' : '') + '" data-id="' + it.id + '">' + svg(it.f)
+          + (it.kind !== 'd' ? '<span class="cell-kind">' + k.icon + '</span>' : '') + '</div>';
+      } else {
+        html += '<div class="cell empty"><span>' + (board * BOARD + i + 1) + '</span></div>';
+      }
+    }
+    html += '</div></div></div>';
     el.innerHTML = html;
-    el.querySelectorAll('.sticker[data-id]').forEach(s => s.addEventListener('click', () => {
-      const it = items.find(x => x.id === s.dataset.id);
+    el.querySelectorAll('.cell[data-id]').forEach(c => c.addEventListener('click', () => {
+      const it = items.find(x => x.id === c.dataset.id);
       if (it) reveal(it, null, true);
     }));
   }
@@ -200,5 +219,5 @@
     document.body.appendChild(wrap);
   }
 
-  window.Stickers = { FRIENDS, KIND, svg, award, praise, remove, resetToday, list, load, card, renderAlbum, reveal, esc, dateText };
+  window.Stickers = { FRIENDS, KIND, svg, award, todayStars, praise, remove, resetToday, list, load, card, renderAlbum, reveal, esc, dateText };
 })();
