@@ -130,7 +130,7 @@
     .tasks { align-self: stretch; min-height: 0; }
     .habit-card { display: flex; flex-direction: column; min-height: 0; }
     /* 남는 높이를 항목 수만큼 나눠 줄을 키움 (아침 3 : 저녁 5 : 자율 2) */
-    .habit-card .group { display: flex; flex-direction: column; flex: 3 1 auto; }
+    .habit-card .group { display: flex; flex-direction: column; flex: 4 1 auto; }
     .habit-card .group[data-group="e"] { flex-grow: 4; }
     .habit-card .group.free { flex-grow: 5; }
     .habit-card .group .list { flex: 1; grid-auto-rows: 1fr; }
@@ -216,9 +216,10 @@
         <h3>🌅 아침 <span class="g-count" id="mCount"></span></h3>
         <div class="progress"><i id="mBar"></i></div>
         <div class="list">
-        <button class="task" data-task="m-teeth"><span class="ic">🪥</span><span class="label">양치 똑바로 하기</span><span class="box"></span></button>
+        <button class="task" data-task="m-teeth"><span class="ic">🪥</span><span class="label">양치 무조건 3분 <small>치실·혓바닥·가글</small></span><span class="box"></span></button>
         <button class="task" data-task="m-med"><span class="ic">💊</span><span class="label">두드러기 약 먹기</span><span class="box"></span></button>
-        <button class="task" data-task="m-stretch"><span class="ic">🤸‍♀️</span><span class="label">스트레칭 하기</span><span class="box"></span></button>
+        <button class="task" data-task="m-hair"><span class="ic">💇‍♀️</span><span class="label">머리 싹 빗기</span><span class="box"></span></button>
+        <button class="task" data-task="m-lotion"><span class="ic">🧴</span><span class="label">로션 2번 바르기, 립밤 바르기</span><span class="box"></span></button>
         </div>
       </div>
 
@@ -255,10 +256,10 @@
 <script>
   // 아침·저녁을 다 하면 부모님 휴대폰 알림. 스스로 하기(자율)는 체크만 하고 알림에서 빠짐
   const GROUPS = {
-    m: { name: '아침', ids: ['m-teeth', 'm-med', 'm-stretch'] },
+    m: { name: '아침', ids: ['m-teeth', 'm-med', 'm-hair', 'm-lotion'] },
     e: { name: '저녁', ids: ['e-teeth', 'e-med', 'e-stretch', 'e-shower'] }
   };
-  const LABEL = { 'm-teeth': '양치 똑바로 하기', 'm-med': '두드러기 약 먹기', 'm-stretch': '스트레칭 하기',
+  const LABEL = { 'm-teeth': '양치 무조건 3분 (치실·혓바닥·가글)', 'm-med': '두드러기 약 먹기', 'm-hair': '머리 싹 빗기', 'm-lotion': '로션 2번 바르기, 립밤 바르기',
                   'e-teeth': '양치 똑바로 하기', 'e-med': '두드러기 약 먹기', 'e-stretch': '스트레칭 하기',
                   'e-shower': '샤워시간 지키기',
                   'f-viola': '비올라 연습', 'f-kumon': '구몬 공부', 'f-math': '수학 문제집',
