@@ -343,16 +343,14 @@
       </div>
     </div>
 
-    <!-- 매일 할 일 (12/5 '공부 할 일'로 추가, 12/6 이름 변경 + 장난감 정리) -->
+    <!-- 매일 할 일 (12/5 '공부 할 일'로 추가, 12/6 이름 변경 + 장난감 정리, 12/9 구몬·책·장난감 3개) -->
     <div class="card study-card">
       <h2>📅 매일 할 일</h2>
-      <div class="stars" id="sStars"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
-      <div class="list c5">
+      <div class="stars" id="sStars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="list c3">
         <button class="task" data-task="s-kumon"><span class="num">1</span><span class="ic">✏️</span><span class="label">구몬 공부</span></button>
-        <button class="task" data-task="s-hangul"><span class="num">2</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="10" width="27" height="44" rx="8" fill="#ff8a65"/><rect x="33" y="10" width="27" height="44" rx="8" fill="#4fc3f7"/><g font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><text x="17.5" y="42" font-size="26">ㄱ</text><text x="46.5" y="42" font-size="26">ㅏ</text></g></svg></span><span class="label">한글 공부</span></button>
-        <button class="task" data-task="s-math"><span class="num">3</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="10" width="27" height="44" rx="8" fill="#81c784"/><rect x="33" y="10" width="27" height="44" rx="8" fill="#ffd54f"/><g font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><text x="17.5" y="43" font-size="28">1</text><text x="46.5" y="43" font-size="28" fill="#8d6e00">2</text></g></svg></span><span class="label">수학 공부</span></button>
-        <button class="task" data-task="s-read"><span class="num">4</span><span class="ic">📖</span><span class="label">책 읽기</span></button>
-        <button class="task" data-task="s-toys"><span class="num">5</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="40" width="24" height="16" rx="3" fill="#e53935" stroke="#b71c1c" stroke-width="1.5"/><rect x="34" y="40" width="24" height="16" rx="3" fill="#1e88e5" stroke="#0d47a1" stroke-width="1.5"/><rect x="18" y="22" width="28" height="16" rx="3" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/><rect x="24" y="6" width="16" height="14" rx="3" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/><g fill="#ef5350" stroke="#b71c1c" stroke-width="1"><rect x="10" y="36" width="6" height="5" rx="1.5"/><rect x="20" y="36" width="6" height="5" rx="1.5" opacity="0"/></g><g fill="#42a5f5" stroke="#0d47a1" stroke-width="1"><rect x="48" y="36" width="6" height="5" rx="1.5"/></g><g fill="#ffee58" stroke="#f9a825" stroke-width="1"><rect x="20" y="18" width="5" height="5" rx="1.5"/><rect x="40" y="18" width="5" height="5" rx="1.5"/></g><g fill="#66bb6a" stroke="#1b5e20" stroke-width="1"><rect x="26" y="2" width="5" height="5" rx="1.5"/><rect x="33" y="2" width="5" height="5" rx="1.5"/></g></svg></span><span class="label">장난감정리</span></button>
+        <button class="task" data-task="s-read"><span class="num">2</span><span class="ic">📖</span><span class="label">책 읽기</span></button>
+        <button class="task" data-task="s-toys"><span class="num">3</span><span class="ic"><svg class="ic-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="40" width="24" height="16" rx="3" fill="#e53935" stroke="#b71c1c" stroke-width="1.5"/><rect x="34" y="40" width="24" height="16" rx="3" fill="#1e88e5" stroke="#0d47a1" stroke-width="1.5"/><rect x="18" y="22" width="28" height="16" rx="3" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/><rect x="24" y="6" width="16" height="14" rx="3" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/><g fill="#ef5350" stroke="#b71c1c" stroke-width="1"><rect x="10" y="36" width="6" height="5" rx="1.5"/><rect x="20" y="36" width="6" height="5" rx="1.5" opacity="0"/></g><g fill="#42a5f5" stroke="#0d47a1" stroke-width="1"><rect x="48" y="36" width="6" height="5" rx="1.5"/></g><g fill="#ffee58" stroke="#f9a825" stroke-width="1"><rect x="20" y="18" width="5" height="5" rx="1.5"/><rect x="40" y="18" width="5" height="5" rx="1.5"/></g><g fill="#66bb6a" stroke="#1b5e20" stroke-width="1"><rect x="26" y="2" width="5" height="5" rx="1.5"/><rect x="33" y="2" width="5" height="5" rx="1.5"/></g></svg></span><span class="label">장난감정리</span></button>
       </div>
     </div>
 
@@ -384,7 +382,7 @@
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-lotion'];
   const EVENING = ['e-eat', 'e-pajama', 'e-shower', 'e-sleep'];
-  const STUDY = ['s-kumon', 's-hangul', 's-math', 's-read', 's-toys'];   // 매일 할 일
+  const STUDY = ['s-kumon', 's-read', 's-toys'];   // 매일 할 일
   let ready = false;
   const cheered = { m: false, e: false, s: false };
 
