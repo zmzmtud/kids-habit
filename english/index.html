@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="영어 퀴즈">
+<title>소은이의 영어 문법 퀴즈</title>
+<style>
+  :root { --accent: #7b5cff; --accent2: #b59cff; --ok: #1d9a55; --no: #e0533f; --ink: #2d2550; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.55) 0 60px, transparent 61px),
+      radial-gradient(circle at 88% 82%, rgba(255,255,255,.4) 0 90px, transparent 91px),
+      linear-gradient(135deg, #e6dcff 0%, #ffd9ec 55%, #d6ecff 100%);
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  }
+  /* 1366×1024(iPad Pro 12.9 가로) 기준으로 그리고, 화면 크기에 맞춰 통째로 줄이거나 늘림 → 스크롤 없음 */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1366px; height: 1024px;
+           transform-origin: center center; display: flex; flex-direction: column; padding: 26px 34px 28px; gap: 18px; }
+
+  header { display: flex; align-items: center; gap: 18px; height: 78px; }
+  header h1 { margin: 0; font-size: 34px; font-weight: 900; white-space: nowrap; }
+  header h1 span { color: var(--accent); }
+  .tabs { display: flex; gap: 8px; background: rgba(255,255,255,.7); padding: 6px; border-radius: 22px; margin-left: 8px; }
+  .tab { border: 0; background: transparent; font: inherit; font-size: 22px; font-weight: 800; color: #6a6190;
+         padding: 12px 20px; border-radius: 16px; }
+  .tab.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(123,92,255,.35); }
+  .score { margin-left: auto; display: flex; gap: 12px; }
+  .pill { background: rgba(255,255,255,.85); border-radius: 18px; padding: 12px 18px; font-size: 22px; font-weight: 800; white-space: nowrap; }
+
+  .card { flex: 1; background: rgba(255,255,255,.93); border-radius: 34px; box-shadow: 0 12px 36px rgba(80,50,160,.14);
+          display: flex; flex-direction: column; align-items: center; padding: 26px 40px 24px; position: relative; }
+  .progress { position: absolute; top: 22px; left: 34px; right: 34px; display: flex; gap: 8px; }
+  .progress i { flex: 1; height: 10px; border-radius: 5px; background: #ece6ff; }
+  .progress i.ok { background: #7fd09d; } .progress i.no { background: #ff9d8f; } .progress i.now { background: var(--accent2); }
+  .kind { margin-top: 30px; font-size: 22px; font-weight: 800; color: #fff; background: var(--accent); padding: 8px 20px; border-radius: 20px; }
+  .kind.irr { background: #e7739e; }
+  .ask { margin-top: 18px; font-size: 30px; font-weight: 700; color: #5b5384; text-align: center; min-height: 40px; }
+  .q { margin-top: 10px; font-size: 64px; font-weight: 900; text-align: center; letter-spacing: .5px; min-height: 84px;
+       display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  .q .mean { font-size: 30px; font-weight: 700; color: #8a82ad; }
+  .q .hintverb { font-size: 38px; color: #8a82ad; font-weight: 800; }
+
+  .slots { display: flex; gap: 18px; align-items: center; margin-top: 18px; min-height: 108px; }
+  .slot { min-width: 270px; height: 100px; border: 4px dashed #c9bcff; border-radius: 24px; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; font-size: 46px; font-weight: 900; padding: 0 22px; background: #faf8ff; }
+  .slot small { font-size: 18px; font-weight: 800; color: #9a92c0; margin-bottom: -4px; }
+  .slot.active { border-style: solid; border-color: var(--accent); background: #f1ecff; }
+  .slot.active .txt::after { content: ""; display: inline-block; width: 4px; height: 44px; background: var(--accent);
+                             margin-left: 3px; vertical-align: -6px; animation: blink 1s steps(1) infinite; }
+  .slot.ok { border: 4px solid #7fd09d; background: #e5f8ec; } .slot.no { border: 4px solid #ff9d8f; background: #ffece8; }
+  .dash { font-size: 50px; font-weight: 900; color: #b2a8d8; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; width: 900px; }
+  .choice { border: 0; font: inherit; font-size: 40px; font-weight: 900; color: var(--ink); background: #f3efff; height: 104px;
+            border-radius: 26px; box-shadow: inset 0 0 0 3px #ddd3ff; }
+  .choice:active { transform: scale(.98); }
+  .choice.ok { background: #dff6e6; box-shadow: inset 0 0 0 4px #5cc483; color: var(--ok); }
+  .choice.no { background: #ffe6e1; box-shadow: inset 0 0 0 4px #ff8a7a; color: var(--no); }
+  .choice[disabled] { opacity: 1; }
+
+  .feedback { margin-top: 18px; min-height: 92px; width: 1040px; border-radius: 22px; display: flex; align-items: center; gap: 16px;
+              padding: 12px 24px; font-size: 25px; font-weight: 700; line-height: 1.35; visibility: hidden; }
+  .feedback.show { visibility: visible; }
+  .feedback.ok { background: #e5f8ec; color: #1c6b3e; } .feedback.no { background: #fff0ec; color: #9b3324; }
+  .feedback b.big { font-size: 46px; }
+  .feedback .ans { font-weight: 900; color: var(--ink); }
+
+  .bottom { margin-top: auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .kb { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .kb .row { display: flex; gap: 10px; }
+  .key { border: 0; font: inherit; width: 88px; height: 78px; border-radius: 18px; background: #efeaff; color: var(--ink);
+         font-size: 36px; font-weight: 800; box-shadow: 0 4px 0 #d6cbff; }
+  .key:active { transform: translateY(3px); box-shadow: 0 1px 0 #d6cbff; }
+  .key.wide { width: 150px; font-size: 26px; }
+  .actions { display: flex; gap: 16px; }
+  .btn { border: 0; font: inherit; font-size: 30px; font-weight: 900; height: 84px; padding: 0 46px; border-radius: 24px;
+         background: var(--accent); color: #fff; box-shadow: 0 6px 0 #5a3fd6; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5a3fd6; }
+  .btn.ghost { background: #fff; color: var(--accent); box-shadow: 0 6px 0 #d6cbff, inset 0 0 0 3px #d6cbff; }
+  .hidden { display: none !important; }
+
+  /* 결과 화면 */
+  .result h2 { font-size: 52px; margin: 40px 0 6px; }
+  .result .big { font-size: 110px; font-weight: 900; color: var(--accent); line-height: 1; }
+  .result .msg { font-size: 30px; font-weight: 700; color: #5b5384; margin: 14px 0 18px; }
+  .wrongs { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 1150px; max-height: 330px; overflow: hidden; }
+  .wrongs div { background: #fff0ec; border-radius: 16px; padding: 10px 18px; font-size: 24px; font-weight: 800; color: #9b3324; }
+  .wrongs div span { color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <h1>🌸 소은이의 <span>영어 문법</span> 퀴즈</h1>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="all">전체</button>
+      <button class="tab" data-t="prog">현재진행형</button>
+      <button class="tab" data-t="three">3단변화</button>
+    </div>
+    <div class="score">
+      <div class="pill" id="streak">🔥 연속 0</div>
+      <div class="pill" id="today">⭐ 오늘 0문제</div>
+    </div>
+  </header>
+
+  <section class="card" id="quiz">
+    <div class="progress" id="progress"></div>
+    <div class="kind" id="kind"></div>
+    <div class="ask" id="ask"></div>
+    <div class="q" id="q"></div>
+    <div class="slots" id="slots"></div>
+    <div class="choices hidden" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="bottom">
+      <div class="kb" id="kb"></div>
+      <div class="actions">
+        <button class="btn ghost" id="clearBtn">지우기</button>
+        <button class="btn" id="checkBtn">확인 ✔</button>
+        <button class="btn hidden" id="nextBtn">다음 문제 ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card result hidden" id="result">
+    <h2 id="resTitle">🎉 10문제 끝!</h2>
+    <div class="big" id="resScore"></div>
+    <div class="msg" id="resMsg"></div>
+    <div class="wrongs" id="resWrongs"></div>
+    <div class="bottom">
+      <div class="actions">
+        <button class="btn ghost" id="retryWrongBtn">틀린 것만 다시</button>
+        <button class="btn" id="newRoundBtn">새로 10문제 ➜</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* ===== 문제 재료: 소은이 교재 사진 4장 (Past and Past participle 3쪽 + 현재진행형 1쪽) ===== */
+
+// 3단변화: [원형, 과거, 과거분사, 뜻, 다른 정답(있으면)]
+const REGULAR = [
+  // register - registered - registered 형
+  ['register', 'registered', 'registered', '등록하다'],
+  ['sneeze', 'sneezed', 'sneezed', '재채기하다'],
+  ['answer', 'answered', 'answered', '대답하다'],
+  ['slip', 'slipped', 'slipped', '미끄러지다'],
+  ['rub', 'rubbed', 'rubbed', '문지르다'],
+  // stay - stayed - stayed 형
+  ['stay', 'stayed', 'stayed', '머무르다'],
+  ['touch', 'touched', 'touched', '만지다'],
+  ['sound', 'sounded', 'sounded', '~하게 들리다'],
+  ['close', 'closed', 'closed', '닫다'],
+  ['rest', 'rested', 'rested', '쉬다'],
+  // wipe - wiped - wiped 형
+  ['wipe', 'wiped', 'wiped', '닦다'],
+  ['sweat', 'sweated', 'sweated', '땀을 흘리다', { p: ['sweat'], pp: ['sweat'] }],
+  ['sprain', 'sprained', 'sprained', '(발목을) 삐다'],
+  ['trip', 'tripped', 'tripped', '걸려 넘어지다'],
+  ['reach', 'reached', 'reached', '도착하다, 닿다'],
+];
+const IRREGULAR = [
+  ['blow', 'blew', 'blown', '불다'],
+  ['bend', 'bent', 'bent', '구부리다'],
+  ['forget', 'forgot', 'forgotten', '잊다'],
+  ['hit', 'hit', 'hit', '치다, 때리다'],
+  ['make', 'made', 'made', '만들다'],
+  ['feel', 'felt', 'felt', '느끼다'],
+  ['keep', 'kept', 'kept', '지키다, 유지하다'],
+  ['steal', 'stole', 'stolen', '훔치다'],
+  ['teach', 'taught', 'taught', '가르치다'],
+  ['wake', 'woke', 'woken', '잠에서 깨다', { p: ['waked'], pp: ['waked'] }],
+  ['wear', 'wore', 'worn', '입다'],
+  ['build', 'built', 'built', '짓다, 세우다'],
+  ['have', 'had', 'had', '가지다, 먹다'],
+  ['drink', 'drank', 'drunk', '마시다'],
+  ['meet', 'met', 'met', '만나다'],
+];
+// 현재진행형: 교재의 주어 8개 × 동사 8개를 섞어서 출제
+const SUBJECTS = [['I', 'am'], ['You', 'are'], ['He', 'is'], ['She', 'is'], ['We', 'are'], ['They', 'are'], ['It', 'is'], ['Mom', 'is']];
+const PROG_VERBS = [
+  ['leave', 'leaving', '떠나다'], ['greet', 'greeting', '인사하다'], ['expect', 'expecting', '기대하다'],
+  ['sleep', 'sleeping', '자다'], ['enjoy', 'enjoying', '즐기다'], ['change', 'changing', '바꾸다'],
+  ['run', 'running', '달리다'], ['play', 'playing', '놀다'],
+];
+
+/* ===== 규칙 설명 ===== */
+function edRule(base, past) {
+  if (/e$/.test(base)) return `e로 끝나면 <b>-d</b>만 붙여요 → ${past}`;
+  if (past === base + base.slice(-1) + 'ed') return `짧은 모음+자음으로 끝나면 <b>자음을 한 번 더</b> 쓰고 -ed → ${past}`;
+  return `대부분은 <b>-ed</b>를 붙여요 → ${past}`;
+}
+function irrRule(v) {
+  const [b, p, pp] = v;
+  if (b === p && p === pp) return `<b>A-A-A형</b>: 세 개가 모두 같아요 (${b}-${p}-${pp})`;
+  if (p === pp) return `<b>A-B-B형</b>: 과거 = 과거분사 (${b}-${p}-${pp})`;
+  return `<b>A-B-C형</b>: 세 개가 모두 달라요 (${b}-${p}-${pp})`;
+}
+function ingRule(base, ing) {
+  if (/e$/.test(base) && !/ee$/.test(base)) return `e로 끝나면 <b>e를 빼고</b> -ing → ${ing}`;
+  if (ing === base + base.slice(-1) + 'ing') return `짧은 모음+자음이면 <b>자음을 한 번 더</b> → ${ing}`;
+  return `원형에 <b>-ing</b>를 붙여요 → ${ing}`;
+}
+
+/* ===== 헷갈리는 오답 만들기 ===== */
+function wrongEd(b) {
+  const out = new Set([b + 'ed', b + 'd', b + b.slice(-1) + 'ed', b.replace(/e$/, '') + 'ed', b]);
+  if (/y$/.test(b)) out.add(b.slice(0, -1) + 'ied');
+  out.add(b.replace(/e$/, '') + 'en');
+  return [...out];
+}
+const IRR_TRAPS = {
+  blow: ['blowed', 'blewn', 'blow'], bend: ['bended', 'bant', 'bend'], forget: ['forgeted', 'forgetten', 'forgotted'],
+  hit: ['hitted', 'hat', 'hitten'], make: ['maked', 'maden', 'mode'], feel: ['feeled', 'fell', 'felted'],
+  keep: ['keeped', 'kepted', 'kipt'], steal: ['stealed', 'stoled', 'stealen'], teach: ['teached', 'thought', 'teachen'],
+  wake: ['woked', 'wokened', 'waken'], wear: ['weared', 'wored', 'weren'], build: ['builded', 'builted', 'bilt'],
+  have: ['haved', 'has', 'haden'], drink: ['drinked', 'drunked', 'dranken'], meet: ['meeted', 'mett', 'meted'],
+};
+
+/* ===== 기록 (이 기기에만 저장) ===== */
+const STORE = 'english-quiz-v1';
+const today = () => new Date().toLocaleDateString('sv-SE');
+let save = {};
+try { save = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+if (save.day !== today()) { save.day = today(); save.count = 0; save.right = 0; }
+save.miss = save.miss || {};   // 자주 틀린 단어는 더 자주 나오게
+function persist() { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch (e) {} }
+
+/* ===== 문제 만들기 ===== */
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function weightedPick(list, keyOf) {
+  const w = list.map(x => 1 + Math.min(4, save.miss[keyOf(x)] || 0));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { r -= w[i]; if (r < 0) return list[i]; }
+  return list[list.length - 1];
+}
+
+function makeThree(kindPref) {
+  const pool = REGULAR.map(v => ({ v, irr: false })).concat(IRREGULAR.map(v => ({ v, irr: true })));
+  const { v, irr } = weightedPick(pool, x => x.v[0]);
+  const [b, p, pp, mean, alt] = v;
+  const rule = irr ? irrRule(v) : edRule(b, p);
+  const type = kindPref || (Math.random() < 0.55 ? 'type' : 'choice');
+  if (type === 'type') {
+    return { key: b, cat: 'three', irr, type: 'type', label: '3단변화 쓰기',
+      ask: '과거형과 과거분사를 써 보세요', q: `<span>${b}</span><span class="mean">${mean}</span>`,
+      slots: [{ name: '과거', ans: [p].concat(alt ? alt.p : []) }, { name: '과거분사', ans: [pp].concat(alt ? alt.pp : []) }],
+      show: `${b} - ${p} - ${pp}`, rule };
+  }
+  const askPP = Math.random() < 0.5;
+  const right = askPP ? pp : p;
+  const traps = irr ? IRR_TRAPS[b].concat(askPP ? [p] : [pp]) : wrongEd(b);
+  const opts = shuffle([...new Set(traps)].filter(x => x !== right && !(alt && (alt.p.includes(x) || alt.pp.includes(x))))).slice(0, 3);
+  return { key: b, cat: 'three', irr, type: 'choice', label: '3단변화 고르기',
+    ask: `<b>${b}</b>(${mean})의 <b>${askPP ? '과거분사' : '과거형'}</b>${askPP ? '는' : '은'}?`, q: '',
+    options: shuffle(opts.concat(right)), right, show: `${b} - ${p} - ${pp}`, rule };
+}
+
+function makeProg(kindPref) {
+  const verb = weightedPick(PROG_VERBS, x => x[0]);
+  const [subj, be] = pick(SUBJECTS);
+  const [b, ing, mean] = verb;
+  const rule = `${subj} 뒤에는 <b>${be}</b> · ` + ingRule(b, ing);
+  const type = kindPref || (Math.random() < 0.55 ? 'type' : 'choice');
+  if (type === 'type') {
+    return { key: b, cat: 'prog', type: 'type', label: '현재진행형 쓰기',
+      ask: `( ) 안의 동사를 <b>현재진행형</b>으로 바꿔 쓰세요`,
+      q: `<span>${subj}</span><span class="dash">____ ____</span><span>.</span><span class="hintverb">(${b}: ${mean})</span>`,
+      slots: [{ name: 'be동사', ans: [be] }, { name: '동사-ing', ans: [ing] }],
+      show: `${subj} ${be} ${ing}.`, rule };
+  }
+  const bes = ['am', 'is', 'are'];
+  const wrongIng = [...new Set([b + 'ing', b.replace(/e$/, '') + 'ing', b + b.slice(-1) + 'ing', b + 'eing'])].filter(x => x !== ing);
+  const pool = new Set();
+  bes.filter(x => x !== be).forEach(x => pool.add(`${x} ${ing}`));
+  wrongIng.forEach(x => pool.add(`${be} ${x}`));
+  pool.add(`${be} ${b}`);
+  const right = `${be} ${ing}`;
+  const opts = shuffle([...pool]).slice(0, 3);
+  return { key: b, cat: 'prog', type: 'choice', label: '현재진행형 고르기',
+    ask: `빈칸에 알맞은 것은? <span style="color:#9a92c0">(${b}: ${mean})</span>`,
+    q: `<span>${subj}</span><span class="dash">________</span><span>.</span>`,
+    options: shuffle(opts.concat(right)), right, show: `${subj} ${be} ${ing}.`, rule };
+}
+
+/* ===== 진행 ===== */
+const ROUND = 10;
+let topic = 'all', idx = 0, cur = null, answered = false, active = 0, typed = [], streak = 0, results = [];
+
+function newQuestion() {
+  const cat = topic === 'all' ? (Math.random() < 0.5 ? 'three' : 'prog') : topic;
+  return cat === 'three' ? makeThree() : makeProg();
+}
+function startRound(retry) {
+  results = []; idx = 0;
+  retryList = retry && retry.length ? retry : null;
+  show('quiz'); next();
+}
+let retryList = null;
+function remakeThree(r) { let q; do { q = makeThree(r.type); } while (q.key !== r.key); return q; }
+function remakeProg(r) { let q; do { q = makeProg(r.type); } while (q.key !== r.key); return q; }
+
+function total() { return retryList ? retryList.length : ROUND; }
+function next() {
+  if (idx >= total()) return finish();
+  if (retryList) cur = retryList[idx].cat === 'three' ? remakeThree(retryList[idx]) : remakeProg(retryList[idx]);
+  else {
+    let q, tries = 0;
+    do { q = newQuestion(); tries++; } while (tries < 20 && results.some(r => r.key === q.key));
+    cur = q;
+  }
+  answered = false; active = 0; typed = cur.type === 'type' ? cur.slots.map(() => '') : [];
+  render();
+}
+
+function $(id) { return document.getElementById(id); }
+function render() {
+  const pr = $('progress'); pr.innerHTML = '';
+  for (let i = 0; i < total(); i++) {
+    const el = document.createElement('i');
+    if (i < results.length) el.className = results[i].ok ? 'ok' : 'no'; else if (i === idx) el.className = 'now';
+    pr.appendChild(el);
+  }
+  $('kind').textContent = `${idx + 1}번 · ${cur.label}` + (cur.cat === 'three' ? (cur.irr ? ' · 불규칙' : ' · 규칙') : '');
+  $('kind').className = 'kind' + (cur.irr ? ' irr' : '');
+  $('ask').innerHTML = cur.ask; $('q').innerHTML = cur.q;
+  $('q').classList.toggle('hidden', !cur.q);
+  $('feedback').className = 'feedback';
+  $('nextBtn').classList.add('hidden');
+  const isType = cur.type === 'type';
+  $('slots').classList.toggle('hidden', !isType);
+  $('kb').classList.toggle('hidden', !isType);
+  $('clearBtn').classList.toggle('hidden', !isType);
+  $('checkBtn').classList.toggle('hidden', !isType);
+  $('choices').classList.toggle('hidden', isType);
+  if (isType) renderSlots(); else renderChoices();
+  updatePills();
+}
+function renderSlots() {
+  const s = $('slots'); s.innerHTML = '';
+  cur.slots.forEach((sl, i) => {
+    if (i > 0) { const d = document.createElement('span'); d.className = 'dash'; d.textContent = cur.cat === 'three' ? '-' : ''; s.appendChild(d); }
+    const el = document.createElement('div');
+    el.className = 'slot' + (i === active && !answered ? ' active' : '');
+    el.innerHTML = `<small>${sl.name}</small><span class="txt">${typed[i]}</span>`;
+    if (answered) el.classList.add(sl.ans.includes(typed[i].trim().toLowerCase()) ? 'ok' : 'no');
+    el.onclick = () => { if (!answered) { active = i; renderSlots(); } };
+    s.appendChild(el);
+  });
+}
+function renderChoices() {
+  const c = $('choices'); c.innerHTML = '';
+  cur.options.forEach(o => {
+    const b = document.createElement('button'); b.className = 'choice'; b.textContent = o;
+    b.onclick = () => { if (!answered) grade(o === cur.right, b, o); };
+    c.appendChild(b);
+  });
+}
+
+function typeKey(k) {
+  if (answered || cur.type !== 'type') return;
+  if (k === '⌫') typed[active] = typed[active].slice(0, -1);
+  else if (k === '→') active = (active + 1) % typed.length;
+  else if (typed[active].length < 14) typed[active] += k;
+  renderSlots();
+}
+function check() {
+  if (answered || cur.type !== 'type') return;
+  if (typed.some(t => !t.trim())) { active = typed.findIndex(t => !t.trim()); renderSlots(); return; }
+  const ok = cur.slots.every((sl, i) => sl.ans.includes(typed[i].trim().toLowerCase()));
+  grade(ok);
+}
+function grade(ok, btn, picked) {
+  answered = true;
+  results.push({ key: cur.key, cat: cur.cat, type: cur.type, ok, show: cur.show });
+  save.count++; if (ok) save.right++;
+  if (ok) { streak++; if (save.miss[cur.key]) save.miss[cur.key]--; } else { streak = 0; save.miss[cur.key] = (save.miss[cur.key] || 0) + 1; }
+  persist(); updatePills();
+  if (cur.type === 'choice') {
+    [...$('choices').children].forEach(b => {
+      b.disabled = true;
+      if (b.textContent === cur.right) b.classList.add('ok');
+      else if (b === btn) b.classList.add('no');
+    });
+  } else renderSlots();
+  const fb = $('feedback');
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = ok
+    ? `<b class="big">⭕</b><div>정답! <span class="ans">${cur.show}</span><br>${cur.rule}</div>`
+    : `<b class="big">💡</b><div>정답은 <span class="ans">${cur.show}</span><br>${cur.rule}</div>`;
+  sound(ok);
+  $('checkBtn').classList.add('hidden'); $('clearBtn').classList.add('hidden');
+  $('kb').classList.add('hidden');
+  $('nextBtn').classList.remove('hidden');
+  $('nextBtn').textContent = idx + 1 >= total() ? '결과 보기 ➜' : '다음 문제 ➜';
+  // 진행 막대도 바로 칠하기
+  const bars = $('progress').children; if (bars[idx]) bars[idx].className = ok ? 'ok' : 'no';
+}
+function updatePills() {
+  $('streak').textContent = `🔥 연속 ${streak}`;
+  $('today').textContent = `⭐ 오늘 ${save.right}/${save.count}`;
+}
+function finish() {
+  const right = results.filter(r => r.ok).length;
+  $('resTitle').textContent = `🎉 ${results.length}문제 끝!`;
+  $('resScore').textContent = `${right} / ${results.length}`;
+  const rate = right / results.length;
+  $('resMsg').textContent = rate === 1 ? '완벽해요! 스스로 해낸 소은이 최고 👏' : rate >= .7 ? '아주 잘했어요! 틀린 것만 한 번 더 해 볼까요?' : '괜찮아요, 틀린 걸 다시 보면 금방 외워져요 💪';
+  const wr = $('resWrongs'); wr.innerHTML = '';
+  results.filter(r => !r.ok).forEach(r => { const d = document.createElement('div'); d.innerHTML = `✗ <span>${r.show}</span>`; wr.appendChild(d); });
+  $('retryWrongBtn').classList.toggle('hidden', right === results.length);
+  show('result');
+}
+function show(which) {
+  $('quiz').classList.toggle('hidden', which !== 'quiz');
+  $('result').classList.toggle('hidden', which !== 'result');
+}
+
+/* ===== 소리 (조용한 띵-동 / 낮은 톡) ===== */
+let ac = null;
+function sound(ok) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [[880, 0], [1320, .12]] : [[300, 0]];
+    notes.forEach(([f, t]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, ac.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.12, ac.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t + 0.35);
+      o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.4);
+    });
+  } catch (e) {}
+}
+
+/* ===== 화면 키보드 (iPad 키보드가 화면을 가리지 않게) ===== */
+(function buildKb() {
+  const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  const kb = $('kb');
+  rows.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'row';
+    [...r].forEach(ch => row.appendChild(keyBtn(ch)));
+    if (i === 1) row.appendChild(keyBtn('→', '다음 칸 →'));
+    if (i === 2) row.appendChild(keyBtn('⌫', '⌫ 지우기'));
+    kb.appendChild(row);
+  });
+  function keyBtn(k, label) {
+    const b = document.createElement('button'); b.className = 'key' + (label ? ' wide' : ''); b.textContent = label || k;
+    b.addEventListener('click', () => typeKey(k)); return b;
+  }
+})();
+document.addEventListener('keydown', e => {   // 컴퓨터 키보드로도 가능
+  if (/^[a-z]$/i.test(e.key)) typeKey(e.key.toLowerCase());
+  else if (e.key === 'Backspace') typeKey('⌫');
+  else if (e.key === 'Tab' || e.key === ' ') { e.preventDefault(); typeKey('→'); }
+  else if (e.key === 'Enter') { if (answered) $('nextBtn').click(); else check(); }
+});
+
+$('checkBtn').onclick = check;
+$('clearBtn').onclick = () => { if (!answered) { typed[active] = ''; renderSlots(); } };
+$('nextBtn').onclick = () => { idx++; next(); };
+$('newRoundBtn').onclick = () => startRound();
+$('retryWrongBtn').onclick = () => startRound(results.filter(r => !r.ok));
+$('tabs').onclick = e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  topic = t.dataset.t;
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b === t));
+  streak = 0; startRound();
+};
+
+/* ===== 화면 맞추기 ===== */
+function fit() {
+  const s = Math.min(window.innerWidth / 1366, window.innerHeight / 1024);
+  $('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+window.addEventListener('resize', fit); window.addEventListener('orientationchange', () => setTimeout(fit, 200));
+fit(); startRound();
+</script>
+<script src="../common/update.js?v=2"></script>
+</body>
+</html>
