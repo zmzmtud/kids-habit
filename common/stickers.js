@@ -2,20 +2,20 @@
 (function () {
   'use strict';
 
-  // 몬스터 친구 목록 (순서 = 저장된 번호 f, 바꾸지 말 것): 이름, 몸 색, 배 색, 귀 모양, 꼬리 모양
+  // 몬스터 친구 목록: 이름, 몸 색, 배 색, 귀 모양, 꼬리 모양
   const FRIENDS = [
-    { name: '파이롱',  body: '#ff8a4c', belly: '#ffe0b8', ears: 'pointy', tail: 'flame' },
-    { name: '새싹뿌',  body: '#6cc96a', belly: '#d8f5c8', ears: 'leaf',   tail: 'leaf' },
-    { name: '아쿠퐁',  body: '#56b4f0', belly: '#d6f0ff', ears: 'fin',    tail: 'drop' },
-    { name: '찌릿츄',  body: '#ffd23f', belly: '#fff4c2', ears: 'pointy', tail: 'bolt' },
-    { name: '스타링',  body: '#a78bfa', belly: '#ece4ff', ears: 'antenna', tail: 'star' },
-    { name: '뭉게몽',  body: '#f2f2f7', belly: '#ffffff', ears: 'round',  tail: 'cloud' },
-    { name: '데구락',  body: '#a1887f', belly: '#e8dcd5', ears: 'horn',   tail: 'round' },
-    { name: '꽁꽁이',  body: '#8fe3f0', belly: '#e9fbff', ears: 'horn',   tail: 'drop' },
-    { name: '피오리',  body: '#ff9ec7', belly: '#ffe3f0', ears: 'leaf',   tail: 'flower' },
-    { name: '달뿅이',  body: '#c9d4ff', belly: '#f2f5ff', ears: 'long',   tail: 'round' },
-    { name: '휘리릭',  body: '#7fe0c0', belly: '#dcfff3', ears: 'fin',    tail: 'swirl' },
-    { name: '쨍쨍몬',  body: '#ffb347', belly: '#fff0d6', ears: 'round',  tail: 'star' },
+    { name: '불꼬리',  body: '#ff8a4c', belly: '#ffe0b8', ears: 'pointy', tail: 'flame' },
+    { name: '새싹이',  body: '#6cc96a', belly: '#d8f5c8', ears: 'leaf',   tail: 'leaf' },
+    { name: '물방울',  body: '#56b4f0', belly: '#d6f0ff', ears: 'fin',    tail: 'drop' },
+    { name: '번개콩',  body: '#ffd23f', belly: '#fff4c2', ears: 'pointy', tail: 'bolt' },
+    { name: '별똥이',  body: '#a78bfa', belly: '#ece4ff', ears: 'antenna', tail: 'star' },
+    { name: '구름빵',  body: '#f2f2f7', belly: '#ffffff', ears: 'round',  tail: 'cloud' },
+    { name: '돌돌이',  body: '#a1887f', belly: '#e8dcd5', ears: 'horn',   tail: 'round' },
+    { name: '얼음콩',  body: '#8fe3f0', belly: '#e9fbff', ears: 'horn',   tail: 'drop' },
+    { name: '꽃잎이',  body: '#ff9ec7', belly: '#ffe3f0', ears: 'leaf',   tail: 'flower' },
+    { name: '달토끼',  body: '#c9d4ff', belly: '#f2f5ff', ears: 'long',   tail: 'round' },
+    { name: '바람이',  body: '#7fe0c0', belly: '#dcfff3', ears: 'fin',    tail: 'swirl' },
+    { name: '해님이',  body: '#ffb347', belly: '#fff0d6', ears: 'round',  tail: 'star' },
   ];
 
   function shade(hex, amt) {
