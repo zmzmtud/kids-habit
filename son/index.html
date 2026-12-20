@@ -125,6 +125,9 @@
   .cell.empty { background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 2px #cfdcec; cursor: default; }
   .cell.empty span { font-size: 16px; font-weight: 800; color: #b5c7dc; }
   .cell-kind { position: absolute; top: 2px; right: 4px; font-size: 13px; }
+  .board-nav { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; vertical-align: middle; }
+  .board-nav button { font: inherit; font-size: 14px; width: 34px; height: 30px; border: none; border-radius: 10px; background: #ffe7b3; color: #8a4b00; cursor: pointer; }
+  .board-nav button:disabled { opacity: .3; }
   .board-no { font-size: 13px; padding: 1px 8px; border-radius: 999px; background: #e8f2ff; color: #1e5fae; margin-left: 4px; }
   .reveal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
             background: rgba(20, 40, 80, .55); animation: fadein .3s; }
@@ -377,7 +380,7 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/calendar.js?v=3"></script>
-<script src="../common/stickers.js?v=8"></script>
+<script src="../common/stickers.js?v=9"></script>
 <script src="../common/transfer.js?v=1"></script>
 <script src="../common/parent.js?v=6"></script>
 <script>
