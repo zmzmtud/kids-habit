@@ -53,7 +53,51 @@
     return '';
   }
 
+  /* ---------- 포켓몬 그림 묶음 (이 태블릿에만 저장, 공개 저장소에는 없음) ----------
+     부모 메뉴 > 설정에서 그림 파일(.json)을 불러오면 IndexedDB에 저장하고,
+     스티커 번호 f를 그 묶음의 순서대로 보여 줘요. 없으면 직접 그린 몬스터로 보여요. */
+  let PACK = null;   // [{ no, n: 이름, img: data URL }]
+  const DB = 'kh-sticker-pack', ST = 'pack', PK = 'son';
+  function db() {
+    return new Promise((ok, no) => {
+      if (!window.indexedDB) return no(new Error('idb'));
+      const r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(ST);
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
+    });
+  }
+  function idb(mode, fn) {
+    return db().then(d => new Promise((ok, no) => {
+      const t = d.transaction(ST, mode), req = fn(t.objectStore(ST));
+      t.oncomplete = () => ok(req && req.result);
+      t.onerror = () => no(t.error);
+    }));
+  }
+  function loadPack() {
+    return idb('readonly', s => s.get(PK))
+      .then(v => { PACK = v && Array.isArray(v.list) && v.list.length ? v.list : null; return PACK; })
+      .catch(() => null);
+  }
+  function setPack(obj) {
+    if (!obj || obj.kind !== 'kh-sticker-pack' || !Array.isArray(obj.list) || !obj.list.length
+        || obj.list.some(x => !x || typeof x.n !== 'string' || !/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(x.img || ''))) {
+      return Promise.reject(new Error('pack'));
+    }
+    const v = { list: obj.list.map(x => ({ no: x.no, n: x.n, img: x.img })) };
+    return idb('readwrite', s => s.put(v, PK)).then(() => { PACK = v.list; return PACK.length; });
+  }
+  function clearPack() { return idb('readwrite', s => s.delete(PK)).then(() => { PACK = null; }); }
+  function packSize() { return PACK ? PACK.length : 0; }
+  function count() { return PACK ? PACK.length : FRIENDS.length; }
+  function name(i) { return PACK ? PACK[i % PACK.length].n : FRIENDS[i % FRIENDS.length].name; }
+
   function svg(i) {
+    if (PACK) {
+      const p = PACK[i % PACK.length];
+      return '<svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(p.n) + '">'
+        + '<image href="' + p.img + '" x="0" y="0" width="130" height="130"/></svg>';
+    }
     const f = FRIENDS[i % FRIENDS.length];
     const dark = shade(f.body, -0.35);
     return '<svg viewBox="-4 -4 136 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + f.name + '">'
@@ -106,7 +150,7 @@
 
   function add(d, dayKey, kind, note) {
     const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), day: dayKey, t: Date.now(),
-                   kind: kind, f: d.next % FRIENDS.length };
+                   kind: kind, f: d.next % count() };
     if (note) item.note = note;
     d.next++;
     d.items.push(item);
@@ -165,7 +209,7 @@
     const k = KIND[it.kind] || KIND.d;
     return '<div class="sticker' + (it.day === todayKey ? ' today' : '') + '" data-id="' + it.id + '">'
       + '<span class="s-kind k-' + it.kind + '">' + k.icon + ' ' + k.label + '</span>'
-      + svg(it.f) + '<div class="s-name">' + FRIENDS[it.f % FRIENDS.length].name + '</div>'
+      + svg(it.f) + '<div class="s-name">' + esc(name(it.f)) + '</div>'
       + '<div class="s-date">' + dateText(it.day) + '</div>' + (extra || '') + '</div>';
   }
 
@@ -207,17 +251,16 @@
   // 스티커 크게 보여주기 (새로 받았을 때, 또는 앨범에서 눌렀을 때)
   function reveal(it, onClose, view) {
     const k = KIND[it.kind] || KIND.d;
-    const f = FRIENDS[it.f % FRIENDS.length];
     const wrap = document.createElement('div');
     wrap.className = 'reveal';
     wrap.innerHTML = '<div class="reveal-card"><div class="reveal-title">' + (view ? k.icon + ' ' + k.label + ' 스티커 · ' + dateText(it.day) : k.title) + '</div>'
       + '<div class="reveal-img">' + svg(it.f) + '</div>'
-      + '<div class="reveal-name">' + f.name + '</div>'
+      + '<div class="reveal-name">' + esc(name(it.f)) + '</div>'
       + (it.note ? '<div class="reveal-note">👍 ' + esc(it.note) + '</div>' : '')
       + '<div class="reveal-tip">' + (view ? '눌러서 닫기' : '눌러서 앨범에 붙이기') + '</div></div>';
     wrap.addEventListener('click', () => { wrap.remove(); if (onClose) onClose(); });
     document.body.appendChild(wrap);
   }
 
-  window.Stickers = { FRIENDS, KIND, svg, award, todayStars, praise, remove, resetToday, list, load, card, renderAlbum, reveal, esc, dateText };
+  window.Stickers = { FRIENDS, loadPack, setPack, clearPack, packSize, name, KIND, svg, award, todayStars, praise, remove, resetToday, list, load, card, renderAlbum, reveal, esc, dateText };
 })();
