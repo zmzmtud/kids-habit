@@ -169,6 +169,7 @@
     if (note) item.note = note;
     d.next++;
     d.items.push(item);
+    viewBoard = null;
     return item;
   }
 
@@ -229,13 +230,16 @@
   }
 
   const BOARD = 15;   // 한 판에 15칸 (5개 × 3줄)
+  let viewBoard = null;   // 앨범에서 넘겨 보는 판 번호 (null = 지금 채우는 판)
 
   function renderAlbum(el, todayKey) {
     const d = load();
     const items = d.items.slice().sort((a, b) => a.t - b.t);   // 오래된 것부터 칸을 채움
     const a = d.awarded[todayKey] || {};
     const n = items.length;
-    const board = n === 0 ? 0 : Math.floor((n - 1) / BOARD);   // 지금 채우는 판 (0부터)
+    const cur = n === 0 ? 0 : Math.floor((n - 1) / BOARD);   // 지금 채우는 판 (0부터)
+    if (viewBoard !== null && (viewBoard < 0 || viewBoard >= cur)) viewBoard = null;
+    const board = viewBoard === null ? cur : viewBoard;   // 보여 주는 판
     const onBoard = items.slice(board * BOARD, board * BOARD + BOARD);
 
     const star = (k, label) => '<div class="ts' + (a[k] ? ' on' : '') + '"><span class="ts-star">⭐</span><span class="ts-label">' + label + '</span></div>';
@@ -244,7 +248,10 @@
       + star('m', '아침') + star('e', '저녁') + star('s', '매일')
       + '<div class="ts-help">' + (a.d ? '오늘 친구 받았어요!' : '별 3개 = 친구 1명') + '</div></div>'
       + '<div class="board-wrap"><div class="album-count">모은 스티커 <b>' + n + '</b>개'
-      + (board > 0 ? ' <span class="board-no">' + (board + 1) + '번째 판</span>' : '') + '</div><div class="board">';
+      + (cur > 0 ? ' <span class="board-nav"><button type="button" class="bn-prev"' + (board === 0 ? ' disabled' : '') + ' aria-label="이전 판">◀</button>'
+        + '<span class="board-no">' + (board + 1) + '번째 판' + (board < cur ? '' : ' (지금)') + '</span>'
+        + '<button type="button" class="bn-next"' + (board === cur ? ' disabled' : '') + ' aria-label="다음 판">▶</button></span>' : '')
+      + '</div><div class="board">';
     for (let i = 0; i < BOARD; i++) {
       const it = onBoard[i];
       if (it) {
@@ -257,6 +264,10 @@
     }
     html += '</div></div></div>';
     el.innerHTML = html;
+    const go = dlt => { const b = board + dlt; viewBoard = b >= cur ? null : Math.max(0, b); renderAlbum(el, todayKey); };
+    const pv = el.querySelector('.bn-prev'), nx = el.querySelector('.bn-next');
+    if (pv) pv.onclick = () => go(-1);
+    if (nx) nx.onclick = () => go(1);
     el.querySelectorAll('.cell[data-id]').forEach(c => c.addEventListener('click', () => {
       const it = items.find(x => x.id === c.dataset.id);
       if (it) reveal(it, null, true);
