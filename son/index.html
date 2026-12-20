@@ -377,9 +377,9 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/calendar.js?v=3"></script>
-<script src="../common/stickers.js?v=7"></script>
+<script src="../common/stickers.js?v=8"></script>
 <script src="../common/transfer.js?v=1"></script>
-<script src="../common/parent.js?v=5"></script>
+<script src="../common/parent.js?v=6"></script>
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-lotion'];
   const EVENING = ['e-eat', 'e-pajama', 'e-shower', 'e-sleep'];
@@ -403,6 +403,29 @@
   const refreshAlbum = () => Stickers.renderAlbum(album, Dash.nowParts().key);
   refreshAlbum();
   Stickers.loadPack().then(p => { if (p) refreshAlbum(); });   // 이 태블릿에 불러온 포켓몬 그림이 있으면 바꿔 보여 줌
+  // QR 코드로 열면 (주소 # 뒤에 열쇠) 포켓몬 그림을 불러옴
+  (function () {
+    const key = Stickers.keyOf((location.hash.match(/pk=([^&]+)/) || [])[1]);
+    if (!key) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const ov = document.createElement('div');
+    ov.className = 'pm-overlay';
+    ov.innerHTML = '<div class="pm-box"><h3>🐾 포켓몬 스티커 불러오기</h3><p class="pm-help qr-msg">불러오는 중이에요… 잠시만 기다려 주세요.</p>'
+      + '<div class="qr-more" hidden><p class="pm-help">홈 화면 앱에서도 쓰려면: <b>열쇠 코드 복사</b>를 누르고, 홈 화면 앱 → 👍 칭찬 스티커 → ⚙️ 설정 → '
+      + '포켓몬 스티커 그림의 칸에 붙여넣은 뒤 <b>🔑 열쇠 코드로 불러오기</b>를 눌러 주세요.</p>'
+      + '<div class="pm-row"><button type="button" class="qr-copy">📋 열쇠 코드 복사</button></div><p class="pm-msg qr-cmsg"></p></div>'
+      + '<button class="pm-x" type="button">닫기</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('.pm-x').onclick = () => ov.remove();
+    ov.querySelector('.qr-copy').onclick = async () => {
+      ov.querySelector('.qr-cmsg').textContent = (await Transfer.copy('KHP1:' + key)) ? '✅ 복사했어요. 이제 홈 화면 앱을 열어 붙여넣어 주세요.' : '복사하지 못했어요. 다시 눌러 주세요.';
+    };
+    Stickers.packFromKey(key, 'stickers.pack').then(n => {
+      ov.querySelector('.qr-msg').textContent = '✅ 포켓몬 ' + n + '마리를 불러왔어요! 이제 스티커가 포켓몬으로 보여요.';
+      ov.querySelector('.qr-more').hidden = false;
+      refreshAlbum();
+    }).catch(() => { ov.querySelector('.qr-msg').textContent = '불러오지 못했어요. 인터넷 연결을 확인하고 QR 코드를 다시 찍어 주세요.'; });
+  })();
   document.addEventListener('clock', e => {
     if (e.detail.key !== albumDay) { albumDay = e.detail.key; refreshAlbum(); }
   });

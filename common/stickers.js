@@ -87,6 +87,21 @@
     const v = { list: obj.list.map(x => ({ no: x.no, n: x.n, img: x.img })) };
     return idb('readwrite', s => s.put(v, PK)).then(() => { PACK = v.list; return PACK.length; });
   }
+  // QR 코드로 불러오기: 저장소의 son/stickers.pack은 잠긴(암호화된) 파일이라 열쇠 없이는 그림을 볼 수 없어요.
+  // 열쇠는 QR 코드 주소의 # 뒤에만 있고 (서버로 보내지지 않음), 저장소에는 없어요.
+  function keyOf(text) { const m = String(text || '').match(/[A-Za-z0-9_-]{43}/); return m ? m[0] : null; }
+  function packFromKey(text, url) {
+    const key = keyOf(text);
+    if (!key || !window.crypto || !crypto.subtle) return Promise.reject(new Error('key'));
+    let s = key.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const raw = Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    return fetch(url || 'stickers.pack', { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
+      .then(buf => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
+        .then(k => crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, k, new Uint8Array(buf, 12))))
+      .then(pt => setPack(JSON.parse(new TextDecoder().decode(pt))));
+  }
   function clearPack() { return idb('readwrite', s => s.delete(PK)).then(() => { PACK = null; }); }
   function packSize() { return PACK ? PACK.length : 0; }
   function count() { return PACK ? PACK.length : FRIENDS.length; }
@@ -262,5 +277,5 @@
     document.body.appendChild(wrap);
   }
 
-  window.Stickers = { FRIENDS, loadPack, setPack, clearPack, packSize, name, KIND, svg, award, todayStars, praise, remove, resetToday, list, load, card, renderAlbum, reveal, esc, dateText };
+  window.Stickers = { FRIENDS, loadPack, setPack, clearPack, packFromKey, keyOf, packSize, name, KIND, svg, award, todayStars, praise, remove, resetToday, list, load, card, renderAlbum, reveal, esc, dateText };
 })();

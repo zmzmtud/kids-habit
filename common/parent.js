@@ -147,6 +147,9 @@
       + '<p class="pm-help pm-pstat"></p>'
       + '<div class="pm-row"><label class="pm-pick">📂 그림 파일 불러오기<input type="file" accept=".json,application/json" hidden></label>'
       + '<button type="button" class="pm-off pm-punload" hidden>원래 몬스터로 되돌리기</button></div>'
+      + '<p class="pm-help">QR 코드로 받은 <b>열쇠 코드</b>가 있으면 아래 칸에 붙여넣어도 돼요.</p>'
+      + '<textarea class="pm-paste pm-pkey" placeholder="여기를 길게 눌러 열쇠 코드 붙여넣기"></textarea>'
+      + '<div class="pm-row"><button type="button" class="pm-pkeygo">🔑 열쇠 코드로 불러오기</button></div>'
       + '<p class="pm-msg pm-pmsg"></p>';
     const pstat = body.querySelector('.pm-pstat'), pmsg = body.querySelector('.pm-pmsg');
     const unload = body.querySelector('.pm-punload');
@@ -166,6 +169,16 @@
         if (opts.refresh) opts.refresh();
       }).catch(() => { pmsg.textContent = '이 파일은 쓸 수 없어요. 받은 포켓몬 그림 파일(.json)을 골라 주세요.'; });
       e.target.value = '';
+    };
+    body.querySelector('.pm-pkeygo').onclick = () => {
+      const v = body.querySelector('.pm-pkey').value;
+      if (!Stickers.keyOf(v)) { pmsg.textContent = '열쇠 코드가 올바르지 않아요. 복사한 글자 전체를 붙여넣어 주세요.'; return; }
+      pmsg.textContent = '불러오는 중이에요… (인터넷 필요, 잠시 걸려요)';
+      Stickers.packFromKey(v, 'stickers.pack').then(n => {
+        pmsg.textContent = '✅ 포켓몬 ' + n + '마리를 불러왔어요!';
+        showPack();
+        if (opts.refresh) opts.refresh();
+      }).catch(() => { pmsg.textContent = '불러오지 못했어요. 인터넷 연결과 열쇠 코드를 확인해 주세요.'; });
     };
     unload.onclick = () => {
       Stickers.clearPack().then(() => { pmsg.textContent = '원래 몬스터로 되돌렸어요.'; showPack(); if (opts.refresh) opts.refresh(); });
