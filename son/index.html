@@ -78,6 +78,7 @@
   .s-kind.k-p { background: #ffe3f0; color: #c2185b; }
   .s-note { font-size: 12px; margin-top: 4px; line-height: 1.3; color: #c2185b; font-weight: 700;
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pm-pick { display: inline-block; font-weight: 800; padding: 10px 16px; border-radius: 14px; background: #ffe7b3; cursor: pointer; }
   .pm-sub { font-size: 17px; margin: 16px 0 6px; color: var(--title); border-top: 2px dashed var(--line); padding-top: 12px; }
   .pm-code, .pm-paste { width: 100%; height: 64px; margin-top: 8px; font: 13px/1.3 monospace; padding: 8px; border-radius: 12px;
                         border: 2px solid var(--line); user-select: text; -webkit-user-select: text; word-break: break-all; }
@@ -376,9 +377,9 @@
 <script src="../common/dashboard.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/calendar.js?v=3"></script>
-<script src="../common/stickers.js?v=6"></script>
+<script src="../common/stickers.js?v=7"></script>
 <script src="../common/transfer.js?v=1"></script>
-<script src="../common/parent.js?v=4"></script>
+<script src="../common/parent.js?v=5"></script>
 <script>
   const MORNING = ['m-eat', 'm-teeth', 'm-dress', 'm-lotion'];
   const EVENING = ['e-eat', 'e-pajama', 'e-shower', 'e-sleep'];
@@ -401,6 +402,7 @@
   let albumDay = Dash.nowParts().key;
   const refreshAlbum = () => Stickers.renderAlbum(album, Dash.nowParts().key);
   refreshAlbum();
+  Stickers.loadPack().then(p => { if (p) refreshAlbum(); });   // 이 태블릿에 불러온 포켓몬 그림이 있으면 바꿔 보여 줌
   document.addEventListener('clock', e => {
     if (e.detail.key !== albumDay) { albumDay = e.detail.key; refreshAlbum(); }
   });

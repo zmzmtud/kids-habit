@@ -140,7 +140,36 @@
       + '<textarea class="pm-code" readonly hidden></textarea>'
       + '<textarea class="pm-paste" placeholder="여기를 길게 눌러 붙여넣기"></textarea>'
       + '<div class="pm-row"><button type="button" class="pm-import">📥 붙여넣은 기록 합치기</button></div>'
-      + '<p class="pm-msg pm-tmsg"></p>';
+      + '<p class="pm-msg pm-tmsg"></p>'
+      + '<h4 class="pm-sub">🐾 포켓몬 스티커 그림</h4>'
+      + '<p class="pm-help">포켓몬 그림 파일(.json)을 이 태블릿에 불러오면 스티커가 포켓몬으로 바뀌어요. '
+      + '그림은 이 기기에만 저장되고 인터넷에 올라가지 않아요. Safari와 홈 화면 앱은 따로 불러와야 해요.</p>'
+      + '<p class="pm-help pm-pstat"></p>'
+      + '<div class="pm-row"><label class="pm-pick">📂 그림 파일 불러오기<input type="file" accept=".json,application/json" hidden></label>'
+      + '<button type="button" class="pm-off pm-punload" hidden>원래 몬스터로 되돌리기</button></div>'
+      + '<p class="pm-msg pm-pmsg"></p>';
+    const pstat = body.querySelector('.pm-pstat'), pmsg = body.querySelector('.pm-pmsg');
+    const unload = body.querySelector('.pm-punload');
+    const showPack = () => {
+      const n = Stickers.packSize();
+      pstat.textContent = n ? '✅ 지금 포켓몬 ' + n + '마리 그림을 쓰고 있어요.' : '지금은 직접 그린 몬스터 12마리를 쓰고 있어요.';
+      unload.hidden = !n;
+    };
+    showPack();
+    body.querySelector('.pm-pick input').onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      pmsg.textContent = '불러오는 중이에요…';
+      file.text().then(t => Stickers.setPack(JSON.parse(t))).then(n => {
+        pmsg.textContent = '✅ 포켓몬 ' + n + '마리를 불러왔어요!';
+        showPack();
+        if (opts.refresh) opts.refresh();
+      }).catch(() => { pmsg.textContent = '이 파일은 쓸 수 없어요. 받은 포켓몬 그림 파일(.json)을 골라 주세요.'; });
+      e.target.value = '';
+    };
+    unload.onclick = () => {
+      Stickers.clearPack().then(() => { pmsg.textContent = '원래 몬스터로 되돌렸어요.'; showPack(); if (opts.refresh) opts.refresh(); });
+    };
     const tmsg = body.querySelector('.pm-tmsg');
     const code = body.querySelector('.pm-code');
     body.querySelector('.pm-copy').onclick = async () => {
